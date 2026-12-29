@@ -101,3 +101,33 @@ KS="$REPO_ROOT/kickstart/xiboplayer-kiosk.ks"
     run grep -v '^#' "$FIRSTBOOT"
     [[ "$output" != *"xiboplayer-setup"* ]]
 }
+
+@test "mkosi: xdg-user-dirs-gtk is not removed, since gnome-shell and gdm go with it" {
+    ! grep -qE '^[[:space:]]*xdg-user-dirs-gtk[[:space:]]*$' "$REPO_ROOT/mkosi.conf"
+    grep -q '^enabled=False$' "$REPO_ROOT/mkosi-extra/etc/xdg/user-dirs.conf"
+    [ -x "$REPO_ROOT/mkosi.finalize" ]
+}
+
+@test "mkosi: packages that Fedora only recommends, but the kiosk needs, are listed" {
+    # mkosi skips weak dependencies. Without systemd-pam there is no graphical
+    # session, without kernel-modules there is no Wi-Fi or sound.
+    grep -qE '^    systemd-pam$' "$REPO_ROOT/mkosi.conf"
+    grep -qE '^    kernel-modules$' "$REPO_ROOT/mkosi.conf"
+    for p in amd-gpu intel-gpu atheros brcmfmac mt7xxx realtek; do
+        grep -qE "^    $p-firmware$" "$REPO_ROOT/mkosi.conf"
+    done
+}
+
+@test "first boot: a wizard that crashes is shown again, one that finishes is not" {
+    block="$(sed -n '/^FIRST_BOOT_SENTINEL=/,/^fi$/p' "$REPO_ROOT/kiosk/gnome-kiosk-script.xibo.sh")"
+    [ -n "$block" ]
+    logger() { cat >/dev/null; }
+    XIBO_KIOSK_DIR="$BATS_TEST_TMPDIR" XIBO_DATA_DIR="$BATS_TEST_TMPDIR"
+    printf '#!/bin/sh\nexit 1\n' > "$BATS_TEST_TMPDIR/xibo-first-boot"
+    chmod +x "$BATS_TEST_TMPDIR/xibo-first-boot"
+    eval "$block"
+    [ ! -e "$BATS_TEST_TMPDIR/first-boot-done" ]
+    printf '#!/bin/sh\nexit 0\n' > "$BATS_TEST_TMPDIR/xibo-first-boot"
+    eval "$block"
+    [ -e "$BATS_TEST_TMPDIR/first-boot-done" ]
+}
