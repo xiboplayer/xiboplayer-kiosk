@@ -14,12 +14,14 @@ concurrency:
 
 jobs:
   build:
-    uses: xiboplayer/.github/.github/workflows/build-iso.yml@684cd48c0f875445688d54bdcabfdff551d1aab4  # main
+    uses: xiboplayer/.github/.github/workflows/build-iso.yml@45a0e3d030c661bffc44280be3c3506f01b90553  # main
     with:
       package-name: xiboplayer-kiosk
       kickstart-file: 'kickstart/xiboplayer-kiosk.ks'
       build-disk-images: true
-      build-self-contained-iso: true
+      # Off: it bundles no packages and cannot install (xiboplayer/.github, build-iso.yml).
+      # The atomic ISO is the installer that works without a network.
+      build-self-contained-iso: false
       build-netinstall: true
       architectures: 'x86_64,aarch64'
 
