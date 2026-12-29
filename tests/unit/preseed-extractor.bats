@@ -82,3 +82,22 @@ KS="$REPO_ROOT/kickstart/xiboplayer-kiosk.ks"
     grep -q '^Session=gnome-kiosk-script-wayland$' "$MKOSI_FILE"
     ! grep -qE '^Session=gnome$' "$MKOSI_FILE"
 }
+
+@test "atomic/mkosi: xibo's session script is the kiosk dispatcher, not Fedora's /etc/skel demo" {
+    # The kickstart writes its own wrapper (#153). The atomic and mkosi images
+    # get the script from tmpfiles.d, which used to copy the gnome-text-editor
+    # demo from /etc/skel and left the screen grey.
+    local TMPFILES="$REPO_ROOT/mkosi-extra/usr/lib/tmpfiles.d/xiboplayer-kiosk.conf"
+    run grep -v '^#' "$TMPFILES"
+    [[ "$output" != *"/etc/skel"* ]]
+    grep -qE '^L\+ /home/xibo/\.local/bin/gnome-kiosk-script .* /usr/share/xiboplayer-kiosk/xiboplayer-kiosk-session$' "$TMPFILES"
+    grep -qE '^d /home/xibo/\.config 0755 xibo xibo' "$TMPFILES"
+}
+
+@test "first-boot script only copies files the package ships" {
+    # It runs under set -e: a cp of the deleted xiboplayer-setup.desktop
+    # stopped it before the chown, leaving ~/.config owned by root.
+    local FIRSTBOOT="$REPO_ROOT/mkosi-extra/usr/local/bin/xiboplayer-kiosk-firstboot.sh"
+    run grep -v '^#' "$FIRSTBOOT"
+    [[ "$output" != *"xiboplayer-setup"* ]]
+}

@@ -21,7 +21,7 @@ Turn any PC or Raspberry Pi into a digital signage kiosk. Download a ready-made 
 | **Atomic (immutable OS, container-native updates)** | | | | |
 | Atomic ISO | x86_64 | ~3.1GB | [xiboplayer-kiosk-atomic_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20260407/xiboplayer-kiosk-atomic_20260407_x86_64.iso) | Immutable Fedora bootc kiosk. `bootc upgrade` with instant rollback. Best for fleet deployments. |
 | Atomic ISO | aarch64 | ~2.9GB | [xiboplayer-kiosk-atomic_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20260407/xiboplayer-kiosk-atomic_20260407_aarch64.iso) | Same for ARM64. RPi5 fleets, ARM kiosks. |
-| OCI Container | multi-arch | — | `ghcr.io/xiboplayer/xiboplayer-kiosk:43` | Pull with podman/docker. Base for custom images or `bootc switch` from existing Fedora. |
+| OCI Container | multi-arch | — | `ghcr.io/xiboplayer/xiboplayer-kiosk:45` | Pull with podman/docker. Base for custom images or `bootc switch` from existing Fedora. |
 | **Network boot (no USB/SD card needed)** | | | | |
 | iPXE BIOS | x86 | 400KB | [xiboplayer-ipxe-bios.img](https://dl.xiboplayer.org/ipxe/xiboplayer-ipxe-bios.img) | Legacy BIOS PCs. Flash to USB or embed in PXE ROM. Boots from network, shows install menu. |
 | iPXE UEFI | x86_64 | 1.1MB | [xiboplayer-ipxe-uefi-x86_64.img](https://dl.xiboplayer.org/ipxe/xiboplayer-ipxe-uefi-x86_64.img) | Modern UEFI PCs. Chainload from existing PXE or flash to USB. |
@@ -37,7 +37,7 @@ Turn any PC or Raspberry Pi into a digital signage kiosk. Download a ready-made 
 | Test in a VM quickly | [QCOW2 x86_64](https://github.com/xiboplayer/xiboplayer-kiosk/releases/latest) — import into Gnome Boxes |
 | Deploy 50 identical kiosks with fleet updates | [Atomic ISO](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20260407/xiboplayer-kiosk-atomic_20260407_x86_64.iso) + `bootc upgrade` |
 | Network boot a room of PCs | [iPXE UEFI](https://dl.xiboplayer.org/ipxe/xiboplayer-ipxe-uefi-x86_64.img) + [boot.ipxe](https://dl.xiboplayer.org/ipxe/boot.ipxe) |
-| Rebase existing Fedora to kiosk | `bootc switch ghcr.io/xiboplayer/xiboplayer-kiosk:43` |
+| Rebase existing Fedora to kiosk | `bootc switch ghcr.io/xiboplayer/xiboplayer-kiosk:45` |
 | Install on existing Fedora via RPM | `sudo dnf install xiboplayer-release && sudo dnf install xiboplayer-kiosk xiboplayer-chromium` |
 | Install on Ubuntu/Debian | See [downloads page](https://www.xiboplayer.org/downloads/) |
 
@@ -85,7 +85,7 @@ sudo alternatives --config xiboplayer
 
 ```bash
 sudo dnf install \
-  https://dl.xiboplayer.org/rpm/fedora/43/noarch/xiboplayer-release-43-7.fc43.noarch.rpm
+  https://dl.xiboplayer.org/rpm/fedora/45/noarch/xiboplayer-release-45-8.fc45.noarch.rpm
 sudo dnf install xiboplayer-kiosk
 
 # Install a player (pick one)

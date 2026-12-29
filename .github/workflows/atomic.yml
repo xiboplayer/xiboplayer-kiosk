@@ -17,7 +17,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: xiboplayer/xiboplayer-kiosk
-  FEDORA_VERSION: '44'
+  FEDORA_VERSION: '45'
 
 concurrency:
   group: "${{ github.workflow }}-${{ github.ref }}"
@@ -58,7 +58,7 @@ jobs:
     timeout-minutes: 15
     if: startsWith(github.ref, 'refs/tags/v')
     container:
-      image: fedora:44
+      image: fedora:45
     steps:
       - name: Poll the repository for the tag's RPM
         env:
@@ -399,7 +399,7 @@ jobs:
 
           ## What's included
 
-          - **Fedora bootc 44** (immutable, container-native updates)
+          - **Fedora bootc 45** (immutable, container-native updates)
           - **Full codecs**: ffmpeg, gstreamer, VA-API
           - **Players**: xiboplayer-electron, xiboplayer-chromium (arexibo available via netinstall — pass \`xibo.profile=arexibo\` on the kernel cmdline)
           - **Multimedia**: VLC, mpv, GNOME Showtime
@@ -418,7 +418,7 @@ jobs:
 
           To update manually or switch from the traditional image:
           ```
-          bootc switch ghcr.io/xiboplayer/xiboplayer-kiosk:44
+          bootc switch ghcr.io/xiboplayer/xiboplayer-kiosk:45
           systemctl reboot
           ```
 

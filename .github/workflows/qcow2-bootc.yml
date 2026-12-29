@@ -13,7 +13,7 @@ permissions:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: xiboplayer/xiboplayer-kiosk
-  FEDORA_VERSION: '44'
+  FEDORA_VERSION: '45'
 
 concurrency:
   group: "${{ github.workflow }}-${{ github.ref }}"
