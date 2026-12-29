@@ -3,32 +3,32 @@
 # Minimal bootc-based image: fedora-bootc + gdm + gnome-kiosk + codecs + players.
 # ~1.5 GB smaller than Silverblue-based image by starting from a minimal base.
 #
-# Build:  podman build -t ghcr.io/xiboplayer/xiboplayer-kiosk:43 -f atomic/Containerfile .
-# Update: bootc switch --transport registry ghcr.io/xiboplayer/xiboplayer-kiosk:43
+# Build:  podman build -t ghcr.io/xiboplayer/xiboplayer-kiosk:45 -f atomic/Containerfile .
+# Update: bootc switch --transport registry ghcr.io/xiboplayer/xiboplayer-kiosk:45
 #
 # Base: fedora-bootc (systemd + kernel + dnf, no desktop) — 1.0 GB compressed
 # vs Silverblue (full GNOME desktop + apps) — 2.5 GB compressed
 
-FROM quay.io/fedora/fedora-bootc:43
+FROM quay.io/fedora/fedora-bootc:45
 
 # Global dnf optimization: skip docs and weak deps (saves ~300-500 MB)
 RUN echo -e "tsflags=nodocs\ninstall_weak_deps=False" >> /etc/dnf/dnf.conf
 
 # RPM Fusion free + nonfree (retry on mirror timeout)
 RUN dnf install -y \
-    https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-43.noarch.rpm \
-    https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-43.noarch.rpm && \
+    https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-45.noarch.rpm \
+    https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-45.noarch.rpm && \
     dnf clean all || \
     (echo "Retrying with direct download mirror..." && \
      dnf install -y \
-       https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-43.noarch.rpm \
-       https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-43.noarch.rpm && \
+       https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-45.noarch.rpm \
+       https://download1.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-45.noarch.rpm && \
      dnf clean all)
 
 # Xiboplayer repos (adds keyd COPR + GPG key)
-ARG RELEASE_VER=43-7
+ARG RELEASE_VER=45-8
 RUN dnf install -y \
-    https://github.com/xiboplayer/xiboplayer.github.io/releases/download/v${RELEASE_VER}/xiboplayer-release-${RELEASE_VER}.fc43.noarch.rpm && \
+    https://dl.xiboplayer.org/rpm/fedora/45/noarch/xiboplayer-release-${RELEASE_VER}.fc45.noarch.rpm && \
     dnf clean all
 
 # Display manager + kiosk compositor (minimal GNOME, no apps)
@@ -40,7 +40,7 @@ RUN dnf install -y \
 #
 # python3-gobject (#119) is the runtime for xibo-picker.py, our GTK4 +
 # libadwaita live-filter dialog. gtk4 + libadwaita themselves are
-# already pulled transitively by zenity 4.2 on Fedora 43.
+# already pulled transitively by zenity.
 RUN dnf install -y \
     gdm gnome-kiosk gnome-kiosk-script-session \
     python3-gobject \
@@ -63,8 +63,11 @@ RUN dnf install -y libva-intel-media-driver 2>/dev/null; \
 
 # Hardware support + media player
 # Install linux-firmware then trim to Intel/AMD/RPi only (saves ~400 MB)
+# iwlwifi-*: Intel Wi-Fi firmware has its own packages, which linux-firmware does
+# not pull in; without them the image shows no networks on Intel cards (#207).
 RUN dnf install -y \
     NetworkManager-wifi linux-firmware wireguard-tools \
+    iwlwifi-dvm-firmware iwlwifi-mvm-firmware iwlwifi-mld-firmware \
     vlc mpv \
     && dnf clean all \
     && cd /usr/lib/firmware \
@@ -142,10 +145,7 @@ RUN rm -rf /usr/share/man /usr/share/doc /usr/share/info /usr/share/gtk-doc \
     && find /usr/share/locale -mindepth 1 -maxdepth 1 \
        ! -name 'en*' ! -name 'ca*' ! -name 'es*' ! -name 'fr*' ! -name 'de*' \
        ! -name 'it*' ! -name 'pt*' ! -name 'locale.alias' \
-       -exec rm -rf {} + 2>/dev/null || true \
-    && find /usr/lib/firmware -maxdepth 1 -type f \
-       ! -name '*.bin' \
-       -exec rm -f {} + 2>/dev/null || true
+       -exec rm -rf {} + 2>/dev/null || true
 
 # Finalize
 RUN bootc container lint

@@ -15,9 +15,12 @@ permissions:
   packages: write
 
 env:
+  # R2 refuses multipart uploads signed for the runner's region (xiboplayer/.github#65)
+  AWS_REGION: auto
+  AWS_DEFAULT_REGION: auto
   REGISTRY: ghcr.io
   IMAGE_NAME: xiboplayer/xiboplayer-kiosk
-  FEDORA_VERSION: '43'
+  FEDORA_VERSION: '45'
 
 concurrency:
   group: "${{ github.workflow }}-${{ github.ref }}"
@@ -58,7 +61,7 @@ jobs:
     timeout-minutes: 15
     if: startsWith(github.ref, 'refs/tags/v')
     container:
-      image: fedora:43
+      image: fedora:45
     steps:
       - name: Poll the repository for the tag's RPM
         env:
@@ -194,7 +197,9 @@ jobs:
     name: Build ISO (x86_64)
     needs: [build-oci-x86_64, compute-date]
     if: ${{ !cancelled() && needs.build-oci-x86_64.result == 'success' }}
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: since that became 26.04, bootc-image-builder fails with
+    # "mount: /run/osbuild/tree/dev: permission denied".
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
 
     steps:
@@ -226,7 +231,7 @@ jobs:
             --security-opt label=type:unconfined_t \
             -v ./output:/output \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
-            quay.io/centos-bootc/bootc-image-builder:latest \
+            quay.io/centos-bootc/bootc-image-builder@sha256:4d8a0d9d173a9f450ff42d70777e1e0a6681a68f5c0f5084b65222eceb1f4d05 \
             --rootfs ext4 \
             --local \
             --type iso \
@@ -290,7 +295,7 @@ jobs:
             --security-opt label=type:unconfined_t \
             -v ./output:/output \
             -v /var/lib/containers/storage:/var/lib/containers/storage \
-            quay.io/centos-bootc/bootc-image-builder:latest \
+            quay.io/centos-bootc/bootc-image-builder@sha256:4d8a0d9d173a9f450ff42d70777e1e0a6681a68f5c0f5084b65222eceb1f4d05 \
             --rootfs ext4 \
             --local \
             --type iso \
@@ -384,6 +389,14 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           DL: https://images.xiboplayer.org/xiboplayer-kiosk-atomic
         run: |
+          # Link only the ISOs this run built: one architecture can fail (#239).
+          ISO_ROWS=""
+          for arch in x86_64 aarch64; do
+            iso="xiboplayer-kiosk-atomic_${VERSION}_${arch}.iso"
+            [ -f "release/$iso" ] || continue
+            ISO_ROWS+="${ISO_ROWS:+$'\n'}| **${arch} ISO** | [${iso}](${DL}/${TAG}/${iso}) |"
+          done
+
           NOTES=$(cat <<NOTES_EOF
           # Xiboplayer Kiosk (Atomic)
 
@@ -393,13 +406,12 @@ jobs:
 
           | Image | Download |
           |-------|----------|
-          | **x86_64 ISO** | [xiboplayer-kiosk-atomic_${VERSION}_x86_64.iso](${DL}/${TAG}/xiboplayer-kiosk-atomic_${VERSION}_x86_64.iso) |
-          | **aarch64 ISO** | [xiboplayer-kiosk-atomic_${VERSION}_aarch64.iso](${DL}/${TAG}/xiboplayer-kiosk-atomic_${VERSION}_aarch64.iso) |
+          ${ISO_ROWS}
           | **Checksums** | [SHA256SUMS](${DL}/${TAG}/SHA256SUMS) |
 
           ## What's included
 
-          - **Fedora bootc 43** (immutable, container-native updates)
+          - **Fedora bootc 45** (immutable, container-native updates)
           - **Full codecs**: ffmpeg, gstreamer, VA-API
           - **Players**: xiboplayer-electron, xiboplayer-chromium (arexibo available via netinstall — pass \`xibo.profile=arexibo\` on the kernel cmdline)
           - **Multimedia**: VLC, mpv, GNOME Showtime
@@ -408,32 +420,32 @@ jobs:
           ## Install
 
           Flash the ISO to a USB stick and boot:
-          ```
+          \`\`\`
           sudo dd if=xiboplayer-kiosk-atomic_*_x86_64.iso of=/dev/sdX bs=8M status=progress
-          ```
+          \`\`\`
 
           ## Update existing kiosks
 
-          Kiosks update automatically via `bootc-fetch-apply-updates.timer`.
+          Kiosks update automatically via \`bootc-fetch-apply-updates.timer\`.
 
           To update manually or switch from the traditional image:
-          ```
-          bootc switch ghcr.io/xiboplayer/xiboplayer-kiosk:43
+          \`\`\`
+          bootc switch ghcr.io/xiboplayer/xiboplayer-kiosk:45
           systemctl reboot
-          ```
+          \`\`\`
 
           ## Rollback
 
-          ```
+          \`\`\`
           bootc rollback
           systemctl reboot
-          ```
+          \`\`\`
 
           ## Verify downloads
 
-          ```
+          \`\`\`
           sha256sum -c SHA256SUMS
-          ```
+          \`\`\`
           NOTES_EOF
           )
 

@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   deb:
-    uses: xiboplayer/.github/.github/workflows/build-deb.yml@e8649f4861f729365d7f15c9f5715f5df64dc2c7  # main
+    uses: xiboplayer/.github/.github/workflows/build-deb.yml@610b4ef8766da85cc28614262d3d48f1d32acce9  # main
     with:
       package-name: xiboplayer-kiosk
       deb-script: 'deb/build-deb.sh'

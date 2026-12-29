@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    uses: xiboplayer/.github/.github/workflows/build-iso.yml@e8649f4861f729365d7f15c9f5715f5df64dc2c7  # main
+    uses: xiboplayer/.github/.github/workflows/build-iso.yml@610b4ef8766da85cc28614262d3d48f1d32acce9  # main
     with:
       package-name: xiboplayer-kiosk
       kickstart-file: 'kickstart/xiboplayer-kiosk.ks'
@@ -29,9 +29,9 @@ jobs:
       # isolinux.cfg. No custom grub.cfg / isolinux.cfg overlay file.
       # No xorriso post-patch. mkksiso handles everything internally.
       iso-grub-replacements: |
-        Install Fedora 43|Install xiboplayer kiosk
-        Test this media & install Fedora 43|Test media and install xiboplayer kiosk
-        Install Fedora 43 in basic graphics mode|Install xiboplayer kiosk (basic graphics)
+        Install Fedora 45|Install xiboplayer kiosk
+        Test this media & install Fedora 45|Test media and install xiboplayer kiosk
+        Install Fedora 45 in basic graphics mode|Install xiboplayer kiosk (basic graphics)
         Rescue a Fedora system|Rescue xiboplayer kiosk system
         set default="1"|set default="0"
 
@@ -40,7 +40,7 @@ jobs:
       iso-cmdline-append: 'xibo.profile=chromium inst.loglevel=info'
 
       # Volume ID: left at Fedora's default so libosinfo / GNOME Boxes
-      # / virt-install recognise the ISO as Fedora 43 and pre-fill their
+      # / virt-install recognise the ISO as Fedora 45 and pre-fill their
       # OS picker. We ARE installing Fedora (+ a kickstart), so it's
       # legitimate — stage2 / kickstart lookup uses the ipxe / mkksiso
       # mechanisms, not a LABEL-based match on the volid.
