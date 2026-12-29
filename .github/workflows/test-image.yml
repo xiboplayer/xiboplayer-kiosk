@@ -58,9 +58,9 @@ jobs:
       kickstart-file: 'kickstart/xiboplayer-kiosk.ks'
 
       # ── Only build the netinstall x86_64 ISO ────────────────────
-      build-disk-images: false
+      build-disk-images: true
       build-self-contained-iso: false
-      build-netinstall: true
+      build-netinstall: false
       architectures: 'x86_64'
 
       # ── Skip the production gates ──────────────────────────────
