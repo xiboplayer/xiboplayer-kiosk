@@ -14,6 +14,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # R2 refuses multipart uploads signed for the runner's region (xiboplayer/.github#65)
+  AWS_REGION: auto
+  AWS_DEFAULT_REGION: auto
   FEDORA_VERSION: '45'
 
 jobs:
