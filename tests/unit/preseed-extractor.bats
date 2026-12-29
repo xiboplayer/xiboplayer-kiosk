@@ -101,3 +101,9 @@ KS="$REPO_ROOT/kickstart/xiboplayer-kiosk.ks"
     run grep -v '^#' "$FIRSTBOOT"
     [[ "$output" != *"xiboplayer-setup"* ]]
 }
+
+@test "mkosi: xdg-user-dirs-gtk is not removed, since gnome-shell and gdm go with it" {
+    ! grep -qE '^[[:space:]]*xdg-user-dirs-gtk[[:space:]]*$' "$REPO_ROOT/mkosi.conf"
+    grep -q '^enabled=False$' "$REPO_ROOT/mkosi-extra/etc/xdg/user-dirs.conf"
+    [ -x "$REPO_ROOT/mkosi.finalize" ]
+}

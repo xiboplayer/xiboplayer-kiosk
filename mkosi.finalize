@@ -1,0 +1,13 @@
+#!/bin/bash
+# Runs after RemovePackages. Removing a package also removes everything that
+# requires it, without an error, so check that the kiosk can still start.
+set -e
+for f in usr/lib/systemd/system/gdm.service \
+         usr/share/wayland-sessions/gnome-kiosk-script-wayland.desktop \
+         usr/share/xiboplayer-kiosk/xiboplayer-kiosk-session \
+         usr/bin/xiboplayer-electron usr/bin/xiboplayer-chromium; do
+    if [ ! -e "$BUILDROOT/$f" ]; then
+        echo "FATAL: /$f is missing from the image" >&2
+        exit 1
+    fi
+done
