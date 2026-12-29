@@ -3,6 +3,7 @@
 # requires it, without an error, so check that the kiosk can still start.
 set -e
 for f in usr/lib/systemd/system/gdm.service \
+         usr/lib64/security/pam_systemd.so \
          usr/share/wayland-sessions/gnome-kiosk-script-wayland.desktop \
          usr/share/xiboplayer-kiosk/xiboplayer-kiosk-session \
          usr/bin/xiboplayer-electron usr/bin/xiboplayer-chromium; do
@@ -11,3 +12,16 @@ for f in usr/lib/systemd/system/gdm.service \
         exit 1
     fi
 done
+
+if ! find "$BUILDROOT/usr/lib/modules" -name 'iwlwifi.ko*' | grep -q .; then
+    echo "FATAL: the Wi-Fi drivers (kernel-modules) are missing from the image" >&2
+    exit 1
+fi
+
+# Load the setup wizard inside the image: this fails when GTK 4, libadwaita or
+# one of their libraries is missing.
+if ! mkosi-chroot env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/usr/share/xiboplayer-kiosk \
+        python3 -c 'import xiboplayer_kiosk.app'; then
+    echo "FATAL: the setup wizard cannot start in the image" >&2
+    exit 1
+fi

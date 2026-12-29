@@ -73,10 +73,9 @@ wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.9 2>/dev/null || true
 
 # First-boot zenity menu (#67) — runs INSIDE the kiosk session, BEFORE the
 # player starts, guarded by a user-level sentinel. Wraps WiFi / timezone /
-# CMS / debug rows and exits when the operator picks "Done" or the 2-minute
-# inactivity timeout fires (whichever comes first). Never blocks on error —
-# if the script is missing or fails, fall through to the player so the
-# kiosk never stalls forever on first boot.
+# CMS / debug rows and exits when the operator picks "Start player". Never
+# blocks on error — if the script is missing or fails, fall through to the
+# player so the kiosk never stalls forever on first boot.
 #
 # Sentinel: ~/.local/share/xibo/first-boot-done
 #   - Created once the first-boot menu returns successfully.
@@ -90,8 +89,11 @@ FIRST_BOOT_SENTINEL="$XIBO_DATA_DIR/first-boot-done"
 # for mixed-version installs).
 if [ ! -f "$FIRST_BOOT_SENTINEL" ]; then
     if [ -x "$XIBO_KIOSK_DIR/xibo-first-boot" ]; then
-        "$XIBO_KIOSK_DIR/xibo-first-boot" 2>&1 | logger -t xibo-first-boot || true
-        touch "$FIRST_BOOT_SENTINEL" 2>/dev/null || true
+        "$XIBO_KIOSK_DIR/xibo-first-boot" 2>&1 | logger -t xibo-first-boot
+        # A wizard that crashed has configured nothing: show it again next boot.
+        if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+            touch "$FIRST_BOOT_SENTINEL" 2>/dev/null || true
+        fi
     elif [ -x "$XIBO_KIOSK_DIR/xibo-first-boot.sh" ]; then
         "$XIBO_KIOSK_DIR/xibo-first-boot.sh" 2>&1 | logger -t xibo-first-boot || true
         touch "$FIRST_BOOT_SENTINEL" 2>/dev/null || true
