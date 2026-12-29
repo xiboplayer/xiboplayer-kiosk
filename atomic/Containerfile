@@ -147,5 +147,13 @@ RUN rm -rf /usr/share/man /usr/share/doc /usr/share/info /usr/share/gtk-doc \
        ! -name 'it*' ! -name 'pt*' ! -name 'locale.alias' \
        -exec rm -rf {} + 2>/dev/null || true
 
+# Fedora 45 keeps its repo files in /usr/share/dnf5/repos.d, but bootc-image-builder
+# only reads /etc/yum.repos.d of the image and then finds no packages for the ISO
+# installer. The links are relative because it reads them from outside the image.
+RUN for r in fedora fedora-updates; do \
+        test -f /usr/share/dnf5/repos.d/$r.repo \
+        && ln -s ../../usr/share/dnf5/repos.d/$r.repo /etc/yum.repos.d/$r.repo || exit 1; \
+    done
+
 # Finalize
 RUN bootc container lint
