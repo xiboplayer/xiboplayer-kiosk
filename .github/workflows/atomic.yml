@@ -197,7 +197,9 @@ jobs:
     name: Build ISO (x86_64)
     needs: [build-oci-x86_64, compute-date]
     if: ${{ !cancelled() && needs.build-oci-x86_64.result == 'success' }}
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: since that became 26.04, bootc-image-builder fails with
+    # "mount: /run/osbuild/tree/dev: permission denied".
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
 
     steps:
@@ -387,6 +389,14 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           DL: https://images.xiboplayer.org/xiboplayer-kiosk-atomic
         run: |
+          # Link only the ISOs this run built: one architecture can fail (#239).
+          ISO_ROWS=""
+          for arch in x86_64 aarch64; do
+            iso="xiboplayer-kiosk-atomic_${VERSION}_${arch}.iso"
+            [ -f "release/$iso" ] || continue
+            ISO_ROWS+="${ISO_ROWS:+$'\n'}| **${arch} ISO** | [${iso}](${DL}/${TAG}/${iso}) |"
+          done
+
           NOTES=$(cat <<NOTES_EOF
           # Xiboplayer Kiosk (Atomic)
 
@@ -396,8 +406,7 @@ jobs:
 
           | Image | Download |
           |-------|----------|
-          | **x86_64 ISO** | [xiboplayer-kiosk-atomic_${VERSION}_x86_64.iso](${DL}/${TAG}/xiboplayer-kiosk-atomic_${VERSION}_x86_64.iso) |
-          | **aarch64 ISO** | [xiboplayer-kiosk-atomic_${VERSION}_aarch64.iso](${DL}/${TAG}/xiboplayer-kiosk-atomic_${VERSION}_aarch64.iso) |
+          ${ISO_ROWS}
           | **Checksums** | [SHA256SUMS](${DL}/${TAG}/SHA256SUMS) |
 
           ## What's included
@@ -411,32 +420,32 @@ jobs:
           ## Install
 
           Flash the ISO to a USB stick and boot:
-          ```
+          \`\`\`
           sudo dd if=xiboplayer-kiosk-atomic_*_x86_64.iso of=/dev/sdX bs=8M status=progress
-          ```
+          \`\`\`
 
           ## Update existing kiosks
 
-          Kiosks update automatically via `bootc-fetch-apply-updates.timer`.
+          Kiosks update automatically via \`bootc-fetch-apply-updates.timer\`.
 
           To update manually or switch from the traditional image:
-          ```
+          \`\`\`
           bootc switch ghcr.io/xiboplayer/xiboplayer-kiosk:45
           systemctl reboot
-          ```
+          \`\`\`
 
           ## Rollback
 
-          ```
+          \`\`\`
           bootc rollback
           systemctl reboot
-          ```
+          \`\`\`
 
           ## Verify downloads
 
-          ```
+          \`\`\`
           sha256sum -c SHA256SUMS
-          ```
+          \`\`\`
           NOTES_EOF
           )
 

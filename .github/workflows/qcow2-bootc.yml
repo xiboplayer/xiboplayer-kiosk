@@ -22,7 +22,7 @@ concurrency:
 jobs:
   build:
     name: QCOW2 from bootc
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # bootc-image-builder fails on 26.04, see atomic.yml
     timeout-minutes: 60
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
 
