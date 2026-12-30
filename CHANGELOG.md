@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.5 (2026-12-30)
+
+- feat: give the browser the certificate of the CMS on Debian and Ubuntu
+- feat(setup): install and check the certificate of the CMS
+- fix(image): install the session, driver, firmware and Vulkan packages the kiosk needs
+- fix(mkosi): keep gdm in the disk images
+- fix(atomic): let the ISO builder find the Fedora 45 repositories
+
 ## Unreleased
 
 - **Certificate of the CMS.** `xibo-trust-certificate.sh` installs a private certificate in the system, from PEM or DER, and changes nothing when the system does not accept it. During the installation it takes the file named by `cms_certificate` in the `setup.json` of the USB stick.

@@ -1,5 +1,5 @@
 Name:           xiboplayer-kiosk
-Version:        0.5.4
+Version:        0.5.5
 Release:        1%{?dist}
 Summary:        Kiosk session scripts for Xibo digital signage players
 
@@ -207,6 +207,13 @@ install -Dm644 mkosi-extra/etc/chromium/policies/managed/xiboplayer-kiosk.json %
 /usr/bin/dconf update &>/dev/null || :
 
 %changelog
+* Wed Dec 30 2026 Pau Aliagas <pau@xiboplayer.org> - 0.5.5-1
+- feat: give the browser the certificate of the CMS on Debian and Ubuntu
+- feat(setup): install and check the certificate of the CMS
+- fix(image): install the session, driver, firmware and Vulkan packages the kiosk needs
+- fix(mkosi): keep gdm in the disk images
+- fix(atomic): let the ISO builder find the Fedora 45 repositories
+
 * Wed Nov 18 2026 Pau Aliagas <linuxnow@gmail.com> - 0.5.4-1
 - RPMs built for Fedora 44 and 45
 * Fri Sep 05 2026 Pau Aliagas <pau@xiboplayer.org> - 0.5.3-1
