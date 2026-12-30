@@ -127,6 +127,11 @@ python3-gobject
 dunst
 unclutter
 opendoas
+# The assistant to add content at the screen: USB sticks (udisks asks
+# polkit) and the code for the phone.
+udisks2
+polkit
+qrencode
 # NOTE: keyd is a COPR package (Requires: keyd on the xiboplayer-kiosk
 # RPM, pulled transitively once xiboplayer-release enables the COPR in
 # %post). Listing it here causes "No match for argument: keyd" at
