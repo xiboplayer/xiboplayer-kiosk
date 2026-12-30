@@ -12,7 +12,6 @@
 # follows this address for its updates.
 ostreecontainer --url=ghcr.io/xiboplayer/xiboplayer-kiosk:45 --transport=registry
 
-skipx
 firstboot --disable
 reboot --eject
 
@@ -36,6 +35,9 @@ bootloader --append="quiet rhgb"
 # are needed now, and an account made by the installer would get another number.
 systemd-sysusers
 systemd-tmpfiles --create --prefix=/home --prefix=/var/home
+
+# An installer that runs without a screen of its own chooses a start in text
+systemctl set-default graphical.target
 
 # The options. The same text as in xiboplayer-kiosk.ks, a test compares them.
 # --- Layer 1: xibo.config_url= JSON fetch -------------------------------

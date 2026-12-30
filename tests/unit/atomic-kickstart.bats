@@ -165,6 +165,14 @@ choose_disk() {
     called 'usb --trust'
 }
 
+@test "it starts with the player on the screen, not with a text login" {
+    post
+    [ "$status" -eq 0 ]
+    called 'systemctl set-default graphical.target'
+    # The installer turns skipx into a start without a screen
+    ! commands | grep -q '^skipx'
+}
+
 @test "the time zone and the language are set without a running system" {
     post xibo.timezone=Europe/Paris xibo.locale=ca_ES.UTF-8
     [ "$status" -eq 0 ]
