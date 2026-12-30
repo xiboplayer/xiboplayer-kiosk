@@ -110,7 +110,8 @@ class Session:
 class Sending:
     """The files of one visit on their way to the screen."""
 
-    def __init__(self, session: Session, files: Sequence[StickFile], *, cancel: Cancel | None = None,
+    def __init__(self, session: Session, files: Sequence[StickFile], *, sent: dict[StickFile, Media] | None = None,
+                 cancel: Cancel | None = None,
                  progress: Callable[[Step], None] = lambda step: None, settle: float = 1.5):
         self.session = session
         self.files = tuple(files)
@@ -118,28 +119,31 @@ class Sending:
         self.refused: list[tuple[StickFile, str]] = []
         self._progress = progress
         self._settle = settle
-        self._sent: dict[int, Media] = {}
+        self._sent = {} if sent is None else sent  # shared when the files are chosen again
+        self._files_done = False
         self._all = sum(file.size for file in self.files) or 1
         self._step = Step(1, len(self.files), 0.0)
 
     def run(self, mode: str, seconds: int, until: datetime | None) -> Result:
-        self.refused = []
         self.session.client.on_retry = lambda: self._tell(waiting=True)
         try:
-            self._send_files()
+            if not self._files_done:
+                self._send_files()
+                self._files_done = True  # from here on the stick can be gone
             self._tell(fraction=1.0, files_sent=True)
             return self._show(mode, seconds, until)
         finally:
             self.session.client.on_retry = None
 
     def _send_files(self) -> None:
+        self.refused = []
         before = 0
         for index, file in enumerate(self.files):
             self._step = replace(self._step, number=index + 1)
-            if index not in self._sent:
+            if file not in self._sent:
                 self._tell(fraction=max(self._step.fraction, before / self._all))
                 try:
-                    self._sent[index] = self.session.with_pin(
+                    self._sent[file] = self.session.with_pin(
                         self.session.client.upload, file, cancel=self.cancel,
                         progress=lambda sent, _total, before=before: self._tell(
                             fraction=max(self._step.fraction, (before + sent) / self._all)))
@@ -154,7 +158,7 @@ class Sending:
                 raise CmsError("cancelled")
             if not any(_is_there(file) for file in self.files):
                 raise CmsError("stick_gone")
-        if not self._sent:
+        if not any(file in self._sent for file in self.files):
             raise CmsError("nothing_left")
 
     def _show(self, mode: str, seconds: int, until: datetime | None) -> Result:
@@ -163,7 +167,7 @@ class Sending:
         if mode == "add" and before:
             items = {item.media_id: item.duration for item in before.items}
             mode = before.mode if before.items else mode
-        for _index, media in sorted(self._sent.items()):
+        for media in (self._sent[file] for file in self.files if file in self._sent):
             items[media.media_id] = seconds if media.kind == "image" else media.duration or seconds
         if self.cancel.is_set():
             raise CmsError("cancelled")

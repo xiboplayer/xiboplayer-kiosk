@@ -259,6 +259,25 @@ def test_a_stick_pulled_out_changes_nothing(cms, ready, stick):
     assert cms.programme is None
 
 
+def test_after_the_files_are_sent_the_stick_is_not_needed_to_try_again(cms, ready, stick):
+    cms.limits["extensions"] = ["png"]
+    cms.failures["onsite"] = [None, "drop", "drop", "drop"]
+    sending = Sending(ready, files_of(stick), settle=0)
+    assert failure(sending.run, "replace", 10, None).code == "offline"
+    shutil.rmtree(stick)
+    result = sending.run("replace", 10, None)
+    assert names(cms) == ["1.png", "2.png", "3.png"]
+    assert [(file.name, code) for file, code in result.refused] == [("film.mp4", "bad_type")]
+
+
+def test_choosing_other_files_does_not_send_the_same_ones_again(cms, ready, stick):
+    files, sent = files_of(stick), {}
+    Sending(ready, files[:2], sent=sent, settle=0).run("replace", 10, None)
+    Sending(ready, files[1:3], sent=sent, settle=0).run("replace", 10, None)
+    assert cms.paths("POST").count("/displays/7/onsite/media") == 3
+    assert names(cms) == ["2.png", "3.png"]
+
+
 def test_one_file_that_cannot_be_read_is_left_out(cms, ready, stick):
     files = files_of(stick)
     (stick / "2.png").unlink()
