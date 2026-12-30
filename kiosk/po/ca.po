@@ -579,6 +579,22 @@ msgid "None of the files could be used."
 msgstr "No s'ha pogut fer servir cap dels fitxers."
 
 #: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS has no more room"
+msgstr "El CMS no té més espai"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Ask the person who runs the CMS to make room."
+msgstr "Demaneu a qui gestiona el CMS que hi faci lloc."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This cannot be undone"
+msgstr "Això no es pot desfer"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The content was changed again, or one of the files is not in the CMS any more."
+msgstr "El contingut s'ha tornat a canviar, o un dels fitxers ja no és al CMS."
+
+#: xiboplayer_kiosk/assistant/texts.py
 msgid "The CMS is busy"
 msgstr "El CMS està ocupat"
 

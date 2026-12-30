@@ -585,6 +585,22 @@ msgid "None of the files could be used."
 msgstr ""
 
 #: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS has no more room"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Ask the person who runs the CMS to make room."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This cannot be undone"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The content was changed again, or one of the files is not in the CMS any more."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
 msgid "The CMS is busy"
 msgstr ""
 

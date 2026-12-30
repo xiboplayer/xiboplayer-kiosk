@@ -110,6 +110,11 @@ def about_error(code: str, address: str) -> tuple[str, str]:
         return _("The USB stick was removed"), _("Plug it in again to go on.")
     if code == "nothing_left":
         return _("Nothing was added"), _("None of the files could be used.")
+    if code == "library_full":
+        return _("The CMS has no more room"), _("Ask the person who runs the CMS to make room.")
+    if code == "cannot_undo":
+        return _("This cannot be undone"), _("The content was changed again, or one of the files is not "
+                                             "in the CMS any more.")
     if code == "busy":
         return _("The CMS is busy"), _("Try again in a minute.")
     if code == "invalid":
@@ -149,4 +154,4 @@ def about_programme(programme: Programme, now: datetime) -> str:
 
 def tries_again(code: str) -> bool:
     """True when the same thing can work a moment later."""
-    return code not in ("unsupported", "no_cms", "nothing_left", "assistant_unavailable", "stopped")
+    return code not in ("unsupported", "no_cms", "nothing_left", "cannot_undo", "assistant_unavailable", "stopped")

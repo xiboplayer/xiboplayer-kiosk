@@ -191,3 +191,52 @@ def test_only_a_move_to_https_on_the_same_server_is_followed():
 def test_no_secret_in_the_errors(cms):
     error = failure(client(cms, cms_key="other-secret").state)
     assert "other-secret" not in f"{error!r} {error}"
+
+
+# -- undo ---------------------------------------------------------------------
+
+
+def test_undo_puts_back_what_was_there_before(cms):
+    api = client(cms)
+    first, second = (api.upload(Source(name, JPG + name.encode()), "2468") for name in ("a.jpg", "b.jpg"))
+    assert api.state().undo is False
+    one = api.publish([(first.media_id, 10)], "add", None, "2468")
+    api.publish([(second.media_id, 10)], "replace", None, "2468")
+    assert api.state().undo is True
+    assert api.undo("2468") == one == api.returned
+    assert api.state().undo is False
+
+
+def test_undo_when_there_was_nothing_before(cms):
+    api = client(cms)
+    media = api.upload(Source("a.jpg", JPG), "2468")
+    api.publish([(media.media_id, 10)], "replace", None, "2468")
+    assert api.undo("2468") is None and api.returned is None and cms.programme is None
+
+
+def test_undo_can_be_repeated_when_its_answer_was_lost(cms):
+    api = client(cms)
+    media = api.upload(Source("a.jpg", JPG), "2468")
+    api.publish([(media.media_id, 10)], "replace", None, "2468")
+    cms.failures["undo"] = ["drop_after"]
+    assert api.undo("2468") is None
+    assert cms.paths("POST").count("/displays/7/onsite/undo") == 2
+
+
+def test_undo_when_a_file_is_gone(cms):
+    api = client(cms)
+    first, second = (api.upload(Source(name, JPG + name.encode()), "2468") for name in ("a.jpg", "b.jpg"))
+    api.publish([(first.media_id, 10)], "replace", None, "2468")
+    api.publish([(second.media_id, 10)], "replace", None, "2468")
+    del cms.media[first.media_id]
+    assert failure(api.undo, "2468").code == "cannot_undo"
+
+
+@pytest.mark.parametrize("status, name, code", [
+    (413, "library_full", "library_full"), (403, "forbidden", "denied"), (503, "busy", "busy"),
+    (409, "no_pin", "no_pin"), (418, "new_word", "invalid"),
+])
+def test_the_name_of_an_error_counts_more_than_its_status(cms, status, name, code):
+    api = client(cms)
+    cms.failures["media"] = [(status, name)] * 4
+    assert failure(api.upload, Source("a.jpg", JPG), "2468").code == code

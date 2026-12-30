@@ -12,6 +12,7 @@ import json
 import re
 import threading
 import time
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 API = "/player/api/v2"
@@ -46,7 +47,7 @@ class FakeCms:
         self.registered, self.has_onsite, self.has_api = True, True, True
         self.media: dict[int, dict] = {}
         self.programme: dict | None = None
-        self.former: dict | None = None
+        self.former: list | None = None  # the one before the last change, in a list because it can be none
         self.has_chat, self.chat_works = True, True
         self.talks: list[dict] = []  # what was sent to the chat
         self.wrong, self.locked_until = 0, 0.0
@@ -55,7 +56,7 @@ class FakeCms:
         self.pins: list[str | None] = []
         # What to do with the next calls to a path: "drop" closes the
         # connection, "drop_after" does the work and then closes it, a number
-        # is a status.
+        # is a status, (status, name) an error with its name.
         self.failures: dict[str, list] = {}
         self.delay = 0.0
         self.lock = threading.Lock()
@@ -101,14 +102,14 @@ class FakeCms:
                 return 200, {"token": token, "expiresIn": 600, "displayId": None, "registered": False}, {}
             self.tokens.add(token)
             return 200, {"token": token, "expiresIn": 600, "displayId": 7}, {}
-        match = re.fullmatch(r"/displays/(\d+)/onsite(/pin|/media|/link|/chat)?", path)
+        match = re.fullmatch(r"/displays/(\d+)/onsite(/pin|/media|/link|/chat|/undo)?", path)
         if not match or not self.has_onsite:
             return 404, {"error": "not_found", "message": "Not found"}, {}
         if headers.get("Authorization", "").removeprefix("Bearer ") not in self.tokens or match[1] != "7":
             return 401, {"error": "unauthorized", "message": "Token"}, {}
         if method == "GET":
             return 200, {"enabled": self.pin is not None, "display": self.display,
-                         "limits": self.limits, "programme": self.view()}, {}
+                         "limits": self.limits, "programme": self.view(), "undo": self.can_undo()}, {}
         refused = self.check_pin(headers.get("X-Onsite-Pin"))
         if refused:
             return refused
@@ -159,13 +160,32 @@ class FakeCms:
         if (data.get("mode") not in ("replace", "add") or not items
                 or any(i["mediaId"] not in self.media or i["duration"] < 1 for i in items)):
             return 422, {"error": "invalid", "message": "Values"}, {}
-        self.programme = {"mode": data["mode"], "until": data["until"],
-                          "updatedAt": "2026-12-30T10:00:00+01:00", "items": items}
+        self.change({"mode": data["mode"], "until": data["until"],
+                     "updatedAt": "2026-12-30T10:00:00+01:00", "items": items})
         return 200, self.view(), {}
 
     def do_delete(self, _headers, _body):
-        self.programme = None
+        self.change(None)
         return 204, None, {}
+
+    def change(self, programme):
+        if self.programme != programme:
+            self.former = [self.programme]
+        self.programme = programme
+
+    def can_undo(self) -> bool:
+        return self.former is not None and all(
+            item["mediaId"] in self.media for item in (self.former[0] or {"items": []})["items"])
+
+    def do_undo(self, _headers, _body):
+        """The programme from before the last change; again it does nothing more."""
+        if self.former and not self.can_undo():
+            return 409, {"error": "cannot_undo", "message": "A file is gone"}, {}
+        if self.former:
+            until = (self.former[0] or {}).get("until")
+            ended = until and datetime.fromisoformat(until) < datetime.now().astimezone()
+            self.programme, self.former = None if ended else self.former[0], None
+        return 200, self.view() or b"null", {}
 
     def do_link(self, _headers, _body):
         return 201, {"url": self.url + API + "/onsite#link-token", "expiresAt": "2026-12-30T10:30:00+01:00"}, {}
@@ -186,9 +206,10 @@ class FakeCms:
             action, reply = "other", "Hello. Send me pictures or videos and tell me what you want."
         elif "undo" in words:
             action, reply = "undo", "Done. The screen shows what it had before."
-            self.programme = self.former
+            self.do_undo(None, None)
         elif "remove" in words:
-            action, reply, self.programme = "remove", "Done. What was added here is not shown any more.", None
+            action, reply = "remove", "Done. What was added here is not shown any more."
+            self.change(None)
         elif data["files"] or "seconds" in words and self.programme:
             seconds = int((re.findall(r"\d+", words) or [10])[0])
             numbers = data["files"] or [item["mediaId"] for item in self.programme["items"]]
@@ -197,15 +218,13 @@ class FakeCms:
             sunday = "2027-01-03T22:59:59Z" if "sunday" in words else None
             action, reply = "show", (f"Done. The screen shows {len(items)} files, {seconds} seconds each, "
                                      f"{'until Sunday 3 January' if sunday else 'until someone removes them'}.")
-            self.programme = {"mode": "replace", "until": sunday, "items": items}
+            self.change({"mode": "replace", "until": sunday, "items": items})
         else:
             reply = "Do you want to remove what was added here, or to show it for a different time?"
             suggestions = [{"label": "Remove it", "message": "Remove what is on"},
                            {"label": "5 seconds each", "message": "5 seconds each"}]
-        if self.programme != before:
-            self.former = before
         return 200, {"conversation": data["conversation"] or "talk-1", "language": "en", "reply": reply,
-                     "action": action, "programme": self.view(), "undo": self.programme != before,
+                     "action": action, "programme": self.view(), "undo": action in ("show", "remove") and self.programme != before,
                      "suggestions": suggestions}, {}
 
     # -- the server -----------------------------------------------------------
@@ -234,6 +253,9 @@ class FakeCms:
                     return
                 body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
                 time.sleep(cms.delay)
+                if isinstance(failure, tuple):
+                    self.reply(failure[0], {"error": failure[1], "message": "Told to"}, {})
+                    return
                 with cms.lock:
                     result = cms.answer(self.command, path, self.headers, body)
                 if failure == "drop_after":
@@ -243,7 +265,7 @@ class FakeCms:
                 self.reply(*result)
 
             def reply(self, status, data, headers):
-                body = b"" if data is None else json.dumps(data).encode()
+                body = data if isinstance(data, bytes) else b"" if data is None else json.dumps(data).encode()
                 self.send_response(status)
                 for key, value in headers.items():
                     self.send_header(key, value)

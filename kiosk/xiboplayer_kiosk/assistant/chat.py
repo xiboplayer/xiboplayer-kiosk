@@ -49,12 +49,17 @@ class Chat:
         return reply
 
     def undo(self, words: str = "") -> Reply | None:
-        """Bring back what was there before the last change, or ask the CMS to do it."""
-        if self.change is None or self.change.programme != self.session.open().programme:
-            return self.say(words)  # it was changed by something else in between
-        self.session.undo(self.change)
-        self.change = None
-        return None
+        """Put back what was there before the last change, or ask the CMS to do it."""
+        change, self.change = self.change, None
+        if change:
+            try:
+                self.session.undo(change)
+                return None
+            except CmsError as error:
+                if error.code != "cannot_undo":
+                    self.change = change  # for the next try
+                    raise
+        return self.say(words)
 
     def _look_at(self, error: CmsError) -> None:
         if error.code in _NOT_THERE:

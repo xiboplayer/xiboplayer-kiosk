@@ -107,12 +107,12 @@ class Session:
         self._shows(None)
 
     def undo(self, result: Result) -> None:
-        """Bring back what was added before, or nothing if there was nothing."""
-        before = result.before
-        if before and before.items and (before.until is None or before.until > datetime.now().astimezone()):
-            self.publish([(item.media_id, item.duration) for item in before.items], before.mode, before.until)
-        else:
-            self.remove()
+        """Put back what was there before this change, unless there was another one after it."""
+        now = self.open()
+        if now.undo and now.programme == result.programme:
+            self._shows(self.with_pin(self.client.undo))
+        elif now.programme != result.before:  # else it was done, and the answer was lost
+            raise CmsError("cannot_undo")
 
     def say(self, conversation: str | None, message: str, files: Sequence[int], cancel: Cancel | None = None) -> Reply:
         reply = self.with_pin(self.client.chat, conversation, message, files, cancel=cancel)

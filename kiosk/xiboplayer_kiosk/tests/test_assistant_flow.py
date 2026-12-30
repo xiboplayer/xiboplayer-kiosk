@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 import pytest
 
 from xiboplayer_kiosk.assistant.cms_client import Cancel, CmsClient, CmsError
-from xiboplayer_kiosk.assistant.flow import Sending, Session, last_days
+from xiboplayer_kiosk.assistant.flow import Result, Sending, Session, last_days
 from xiboplayer_kiosk.assistant.player_config import PlayerConfig
 from xiboplayer_kiosk.assistant.stick import scan
 from xiboplayer_kiosk.tests import media_samples as samples
@@ -203,6 +203,44 @@ def test_undo_does_not_bring_back_what_had_ended(cms, ready, stick):
     result = send(ready, stick)
     ready.undo(result)
     assert cms.programme is None
+
+
+def test_undo_does_not_touch_what_somebody_else_changed(cms, ready, stick):
+    result = send(ready, stick)
+    cms.change({**cms.programme, "mode": "add"})
+    assert failure(ready.undo, result).code == "cannot_undo"
+    assert cms.programme["mode"] == "add" and ready.state.programme.mode == "add"
+    assert not [path for path in cms.paths("POST") if path.endswith("/undo")]
+
+
+def test_undo_again_after_it_was_done(cms, ready, stick):
+    result = send(ready, stick)
+    cms.failures["undo"] = ["drop_after", "drop", "drop"]
+    assert failure(ready.undo, result).code == "offline"
+    ready.undo(result)
+    assert cms.programme is None and ready.state.programme is None
+
+
+def test_undo_when_a_file_is_gone(cms, ready, stick):
+    send(ready, stick)
+    before = ready.state.programme
+    ready.remove()
+    cms.media.clear()
+    assert failure(ready.undo, Result(None, before, ())).code == "cannot_undo"
+
+
+def test_undo_of_a_removal(cms, ready, stick):
+    send(ready, stick)
+    before = ready.state.programme
+    ready.remove()
+    ready.undo(Result(None, before, ()))
+    assert ready.state.programme == before
+
+
+def test_a_full_library_stops_everything(cms, ready, stick):
+    cms.failures["media"] = [None, (413, "library_full")]
+    assert failure(send, ready, stick).code == "library_full"
+    assert cms.programme is None and len(cms.media) == 1
 
 
 def test_remove(cms, ready, stick):

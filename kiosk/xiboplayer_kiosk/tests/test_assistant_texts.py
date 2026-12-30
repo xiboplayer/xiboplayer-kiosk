@@ -75,8 +75,8 @@ def codes(module):
 def test_each_code_that_stops_has_its_own_text():
     general = texts.about_error("server", "cms.example")
     handled = {"server", "bad_answer", "wrong_pin", "no_pin", "locked", "cancelled", "too_large", "bad_type", "unreadable"}
-    seen = codes(cms_client) | codes(flow) | {"no_cms", "no_identity", "stopped"}
-    assert seen >= {"offline", "tls", "stick_gone", "nothing_left"}
+    seen = codes(cms_client) | codes(flow) | cms_client.CODES | {"no_cms", "no_identity", "stopped"}
+    assert seen >= {"offline", "tls", "stick_gone", "nothing_left", "library_full", "cannot_undo"}
     for code in seen - handled:
         title, text = texts.about_error(code, "cms.example")
         assert (title, text) != general, code

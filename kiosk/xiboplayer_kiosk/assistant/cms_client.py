@@ -33,7 +33,9 @@ _BY_STATUS = {
     401: "token", 403: "denied", 404: "unsupported", 405: "unsupported", 409: "no_pin",
     413: "too_large", 415: "bad_type", 422: "invalid", 423: "locked", 429: "busy",
 }
-_BY_NAME = {"wrong_pin", "no_pin", "too_large", "bad_type", "locked", "assistant_unavailable"}
+_BY_NAME = {"wrong_pin", "no_pin", "too_large", "bad_type", "locked", "busy", "library_full", "cannot_undo",
+            "assistant_unavailable"}
+CODES = _BY_NAME | set(_BY_STATUS.values()) - {"token"}
 _AGAIN = {"offline", "server", "busy"}
 
 
@@ -42,7 +44,8 @@ class CmsError(Exception):
 
     Codes: ``offline``, ``tls``, ``redirected``, ``unsupported``, ``denied``,
     ``not_approved``, ``wrong_pin``, ``no_pin``, ``locked``, ``too_large``,
-    ``bad_type``, ``invalid``, ``busy``, ``server``, ``bad_answer``,
+    ``library_full``, ``bad_type``, ``invalid``, ``cannot_undo``, ``busy``,
+    ``server``, ``bad_answer``,
     ``assistant_unavailable`` (only the chat), ``unreadable`` (the file, not
     the CMS), ``cancelled``.
     """
@@ -111,6 +114,7 @@ class DisplayState:
     max_bytes: int
     extensions: tuple[str, ...]
     programme: Programme | None
+    undo: bool = False  # what was there before the last change can be put back
 
 
 @dataclass(frozen=True)
@@ -209,6 +213,7 @@ class CmsClient:
                 max_bytes=int(limits.get("maxBytes") or 0),
                 extensions=tuple(str(e).lower().lstrip(".") for e in limits.get("extensions") or ()),
                 programme=self.returned,
+                undo=data.get("undo") is True,
             )
         except (AttributeError, KeyError, TypeError, ValueError):
             raise CmsError("bad_answer") from None
@@ -266,6 +271,11 @@ class CmsClient:
     def remove(self, pin: str) -> None:
         self._call("DELETE", "", pin)
         self.returned = None
+
+    def undo(self, pin: str) -> Programme | None:
+        """Put back what was there before the last change; again it does nothing more."""
+        self.returned = self._parsed(_programme, self._call("POST", "/undo", pin, can_be_null=True))
+        return self.returned
 
     def chat(self, conversation: str | None, message: str, files: Sequence[int], pin: str,
              cancel: Cancel | None = None) -> Reply:
@@ -369,7 +379,7 @@ class CmsClient:
 
     def _send(self, method: str, path: str, headers: dict, *, cancel: Cancel, json_body: dict | None = None,
               body: Callable | None = None, length: int = 0, content_type: str = "",
-              moved: list[str] | None = None) -> dict:
+              moved: list[str] | None = None, can_be_null: bool = False) -> dict:
         requires(method == "GET" or path == "/auth" or is_pin(headers.get("X-Onsite-Pin", "")),
                  "nothing is sent without a PIN")
         if cancel.is_set():
@@ -397,7 +407,7 @@ class CmsClient:
                     pass  # the server may have refused the file before its end
             response = connection.getresponse()
             data = response.read(_MAX_ANSWER + 1)
-            return self._read(response, data, moved)
+            return self._read(response, data, moved, can_be_null)
         except ssl.SSLCertVerificationError:
             raise CmsError("tls") from None
         except (OSError, http.client.HTTPException):
@@ -421,7 +431,7 @@ class CmsClient:
         return http.client.HTTPConnection(host, port, timeout=CONNECT_TIMEOUT)
 
     @staticmethod
-    def _read(response: http.client.HTTPResponse, data: bytes, moved: list[str] | None) -> dict:
+    def _read(response: http.client.HTTPResponse, data: bytes, moved: list[str] | None, can_be_null: bool) -> dict:
         status = response.status
         if 300 <= status < 400:
             if moved is not None:
@@ -432,7 +442,7 @@ class CmsClient:
         except ValueError:
             answer = None
         if status < 300:
-            if status == 204:
+            if status == 204 or can_be_null and data.strip() == b"null":
                 return {}
             if not isinstance(answer, dict):
                 raise CmsError("bad_answer")
