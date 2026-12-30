@@ -4,6 +4,7 @@
 
 - **Certificate of the CMS.** `xibo-trust-certificate.sh` installs a private certificate in the system, from PEM or DER, and changes nothing when the system does not accept it. During the installation it takes the file named by `cms_certificate` in the `setup.json` of the USB stick.
 - The setup window tells when the certificate of the CMS will not be accepted by the player, and why.
+- On Debian and Ubuntu the browser gets that certificate too, when the session starts.
 - The Python tests run on every pull request.
 
 ## 0.5.4 (2026-11-18)
