@@ -130,7 +130,7 @@ The players only connect to a CMS whose certificate this computer trusts. A cert
 sudo /usr/share/xiboplayer-kiosk/xibo-trust-certificate.sh authority.crt
 ```
 
-Restart the player afterwards. PEM (one or more certificates) and DER files are accepted. If the system does not accept the certificate, nothing is changed.
+Restart the computer afterwards: on Debian and Ubuntu the browser gets the certificate when the session starts. PEM (one or more certificates) and DER files are accepted. If the system does not accept the certificate, nothing is changed.
 
 **To make your own certificates** for a CMS in a private network, create an authority once, then sign the certificate of the CMS with it:
 
@@ -160,6 +160,7 @@ The web server of the CMS uses `cms.crt` and `cms.key`; the screens get `authori
 | `xibo-show-ip.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+I: show IP/CMS/status |
 | `xibo-show-cms.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+R: show CMS info, offer reconfigure |
 | `xibo-trust-certificate.sh` | `/usr/share/xiboplayer-kiosk/` | Install the certificate of the CMS (administrator) |
+| `xibo-browser-certificates.sh` | `/usr/share/xiboplayer-kiosk/` | Debian, Ubuntu: give that certificate to the browser too (session start) |
 | `keyd-xibo.conf` | `/etc/keyd/xibo.conf` | Keyboard shortcut definitions |
 | `dunstrc` | `/usr/share/xiboplayer-kiosk/` | Notification daemon configuration |
 | `gnome-kiosk-script` | `/etc/skel/.local/bin/` | Dispatcher installed for new users |

@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6.0.2
       - name: Install bats + jq + zstd
-        run: sudo apt-get update && sudo apt-get install -y bats jq zstd
+        run: sudo apt-get update && sudo apt-get install -y bats jq zstd libnss3-tools
       - name: Run bats unit tests
         run: bats tests/unit/
 

@@ -169,6 +169,8 @@ if ! has_cms_config; then
         xiboplayer-electron.service) rm -rf "$HOME/.config/xiboplayer/electron/Default" 2>/dev/null ;;
     esac
 fi
+# On Debian the browser keeps its own list of certificates.
+"${XIBO_KIOSK_DIR}/xibo-browser-certificates.sh" || true
 systemctl --user start "$PLAYER_SERVICE" 2>/dev/null || true
 
 # Monitor player health
