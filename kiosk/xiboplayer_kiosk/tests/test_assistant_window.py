@@ -31,13 +31,18 @@ from xiboplayer_kiosk.tests.fake_cms import FakeCms  # noqa: E402
 
 
 class Disks:
-    """One stick that is always there, and what was done with it."""
+    """One stick that is there until it is pulled out, and what was done with it."""
 
     def __init__(self, root):
         self.root, self.given_back = root, False
+        self.plugged = [Volume("/stick", "/dev/sdz1", "HOLIDAYS", "vfat")]
 
     def volumes(self):
-        return [Volume("/stick", "/dev/sdz1", "HOLIDAYS", "vfat")]
+        return self.plugged
+
+    def pull_out(self):
+        self.plugged = []
+        self._changed()
 
     def mount(self, _volume):
         return self.root, True
@@ -45,8 +50,8 @@ class Disks:
     def unmount(self, _volume):
         self.given_back = True
 
-    def watch(self, _changed):
-        pass
+    def watch(self, changed):
+        self._changed = changed
 
     def stop(self):
         pass
@@ -76,6 +81,10 @@ class Person:
     @property
     def page(self):
         return self.window.get_content().get_visible_page()
+
+    @property
+    def focus(self):
+        return self.window.get_focus()
 
     def reads(self, text):
         return any(text in w.get_label() for w in inside(self.page) if isinstance(w, Gtk.Label) and w.get_mapped())
@@ -239,3 +248,18 @@ def test_adding_is_only_offered_when_there_is_room(person):
     replace, add = (w for w in inside(person.page) if isinstance(w, Gtk.CheckButton))
     assert replace.is_sensitive() and not add.is_sensitive()
     assert person.reads("There is no room: 50 files at most can be shown.")
+
+
+def test_the_keyboard_goes_on_from_the_same_place_when_a_stick_leaves(disks, person):
+    person.enters("2468")
+    until(lambda: isinstance(person.page, pages.FilesPage))
+    person.window.get_content().pop()
+    until(lambda: person.reads("Use a phone"))
+    until(lambda: isinstance(person.focus, Adw.ActionRow))
+    place = person.focus.get_title()
+    disks.pull_out()
+    until(lambda: person.reads("Plug in a stick"))
+    frames = person.window.get_frame_clock().get_frame_counter()
+    person.window.queue_draw()
+    until(lambda: person.window.get_frame_clock().get_frame_counter() > frames + 1 or person.window.queue_draw())
+    assert isinstance(person.focus, Adw.ActionRow) and person.focus.get_title() == place

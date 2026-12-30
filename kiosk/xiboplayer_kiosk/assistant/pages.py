@@ -322,6 +322,8 @@ class HomePage(Page):
         self.first = self._phone
 
     def show_sticks(self, volumes: Sequence[Volume]) -> None:
+        focus = self.get_root() and self.get_root().get_focus()
+        was_here = bool(focus and focus.is_ancestor(self._add))
         for row in self._sticks:
             self._add.remove(row)
         self._add.remove(self._phone)
@@ -331,6 +333,8 @@ class HomePage(Page):
             for volume in volumes] or [self._no_stick]
         for row in [*self._sticks, self._phone]:
             self._add.add(row)
+        if was_here:  # the keyboard goes on from a row that is still there
+            self._phone.grab_focus()
 
     def show_state(self, state: DisplayState) -> None:
         if self._shown_row:
