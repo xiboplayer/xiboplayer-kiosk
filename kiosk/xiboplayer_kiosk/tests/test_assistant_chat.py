@@ -50,6 +50,13 @@ def test_files_and_words_become_a_programme(cms, chat, files):
     assert chat.session.state.programme is reply.programme
 
 
+def test_it_answers_in_the_language_of_the_window(cms, chat, monkeypatch):
+    chat.say("hello")
+    monkeypatch.setattr("xiboplayer_kiosk.i18n.tag", lambda: "ca")
+    chat.greet(client_of(cms))
+    assert cms.languages == ["en", "ca"]
+
+
 def test_only_new_files_go_with_the_next_message(cms, chat, files):
     chat.say("only these", Sending(chat.session, files[:2], files))
     chat.say("5 seconds each")

@@ -50,6 +50,7 @@ class FakeCms:
         self.former: list | None = None  # the one before the last change, in a list because it can be none
         self.has_chat, self.chat_works = True, True
         self.talks: list[dict] = []  # what was sent to the chat
+        self.languages: list[str | None] = []  # asked for in the chat
         self.wrong, self.locked_until = 0, 0.0
         self.tokens: set[str] = set()
         self.calls: list[tuple[str, str]] = []  # (method, path below the API)
@@ -191,10 +192,11 @@ class FakeCms:
     def do_link(self, _headers, _body):
         return 201, {"url": self.url + API + "/onsite#link-token", "expiresAt": "2026-12-30T10:30:00+01:00"}, {}
 
-    def do_chat(self, _headers, body):
+    def do_chat(self, headers, body):
         """Understands very little, but answers in the form of the real one."""
         data = json.loads(body)
         self.talks.append(data)
+        self.languages.append(headers.get("Accept-Language"))
         if not self.has_chat:
             return 404, {"error": "not_found", "message": "Not found"}, {}
         if not self.chat_works:

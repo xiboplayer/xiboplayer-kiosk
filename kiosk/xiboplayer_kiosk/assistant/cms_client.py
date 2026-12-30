@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from urllib.parse import urlsplit
 
+from .. import i18n
 from .contract import requires
 from .player_config import PlayerConfig
 
@@ -281,7 +282,8 @@ class CmsClient:
              cancel: Cancel | None = None) -> Reply:
         """Not repeated after a lost connection, because it may have been done."""
         body = {"conversation": conversation, "message": message[:MAX_MESSAGE], "files": list(files)}
-        reply = self._parsed(_reply, self._call("POST", "/chat", pin, json_body=body, repeat=False, cancel=cancel))
+        reply = self._parsed(_reply, self._call(
+            "POST", "/chat", pin, headers={"Accept-Language": i18n.tag()}, json_body=body, repeat=False, cancel=cancel))
         self.returned = reply.programme
         return reply
 
@@ -299,7 +301,7 @@ class CmsClient:
             raise CmsError("bad_answer") from None
 
     def _call(self, method: str, path: str, pin: str | None = None, *, repeat: bool = True,
-              cancel: Cancel | None = None, **request) -> dict:
+              cancel: Cancel | None = None, headers: dict[str, str] | None = None, **request) -> dict:
         if pin is not None and not is_pin(pin):
             raise CmsError("wrong_pin")
         cancel = cancel or Cancel()
@@ -308,10 +310,10 @@ class CmsClient:
         while True:
             try:
                 self._sign_in(cancel)
-                headers = {"Authorization": f"Bearer {self._token}"}
+                sent = {**(headers or {}), "Authorization": f"Bearer {self._token}"}
                 if pin is not None:
-                    headers["X-Onsite-Pin"] = pin
-                return self._send(method, f"/displays/{self._display_id}/onsite{path}", headers,
+                    sent["X-Onsite-Pin"] = pin
+                return self._send(method, f"/displays/{self._display_id}/onsite{path}", sent,
                                   cancel=cancel, **request)
             except CmsError as error:
                 if cancel.is_set():

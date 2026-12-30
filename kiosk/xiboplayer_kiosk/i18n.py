@@ -34,6 +34,11 @@ def N_(text: str) -> str:  # noqa: N802
     return text
 
 
+def tag() -> str:
+    """The language of the texts, for whoever has to answer in the same one."""
+    return _texts.info().get("language") or "en"
+
+
 def language(environment: dict[str, str]) -> str:
     """The first setting that says something, in the order of gettext."""
     for name in ("LC_ALL", "LC_MESSAGES", "LANG"):

@@ -105,15 +105,15 @@ def test_the_language_is_the_one_of_the_kiosk(monkeypatch, environment, setting,
     assert i18n.language(environment) == expected
 
 
-@pytest.mark.parametrize("lang, languages, text", [
-    ("ca_ES.UTF-8", "", "Afegeix contingut"),
-    ("es_MX.UTF-8", "", "Añadir contenido"),
-    ("en_GB.UTF-8", "", "Add content"),
-    ("en_GB.UTF-8", "fr:ca", "Afegeix contingut"),
-    ("ca_ES.UTF-8", "en_GB:en", "Add content"),
-    ("fr_FR.UTF-8", "", "Add content"),
+@pytest.mark.parametrize("lang, languages, text, tag", [
+    ("ca_ES.UTF-8", "", "Afegeix contingut", "ca"),
+    ("es_MX.UTF-8", "", "Añadir contenido", "es"),
+    ("en_GB.UTF-8", "", "Add content", "en"),
+    ("en_GB.UTF-8", "fr:ca", "Afegeix contingut", "ca"),
+    ("ca_ES.UTF-8", "en_GB:en", "Add content", "en"),
+    ("fr_FR.UTF-8", "", "Add content", "en"),
 ])
-def test_setup(monkeypatch, locale_dir, lang, languages, text):
+def test_setup(monkeypatch, locale_dir, lang, languages, text, tag):
     for name in ("LC_ALL", "LC_MESSAGES"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("LANG", lang)
@@ -122,3 +122,4 @@ def test_setup(monkeypatch, locale_dir, lang, languages, text):
     monkeypatch.setattr(i18n.locale, "setlocale", lambda *_: "")
     i18n.setup(locale_dir)
     assert i18n._("Add content") == text
+    assert i18n.tag() == tag, "the CMS answers in the language of the window"
