@@ -5,6 +5,7 @@ XIBO_WINDOW_TESTS=1 xvfb-run -a python3 -m pytest …/test_assistant_window.py
 """
 
 import os
+import threading
 import time
 
 import pytest
@@ -13,6 +14,8 @@ if not os.environ.get("XIBO_WINDOW_TESTS"):
     pytest.skip("opens windows: set XIBO_WINDOW_TESTS", allow_module_level=True)
 
 os.environ.setdefault("GSETTINGS_BACKEND", "memory")
+os.environ.setdefault("GSK_RENDERER", "cairo")  # the machines of the CI have no graphics drivers
+os.environ.setdefault("GDK_DISABLE", "gl,vulkan")
 gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
@@ -31,8 +34,7 @@ class Disks:
     """One stick that is always there, and what was done with it."""
 
     def __init__(self, root):
-        self.root, self.given_back_at = root, []
-        self.count = lambda: 0
+        self.root, self.given_back = root, False
 
     def volumes(self):
         return [Volume("/stick", "/dev/sdz1", "HOLIDAYS", "vfat")]
@@ -41,7 +43,7 @@ class Disks:
         return self.root, True
 
     def unmount(self, _volume):
-        self.given_back_at.append(self.count())
+        self.given_back = True
 
     def watch(self, _changed):
         pass
@@ -136,22 +138,25 @@ def ready_to_send(person):
 
 def test_from_the_pin_to_the_screen_and_back(cms, disks, person):
     ready_to_send(person)
-    disks.count = lambda: len([call for call in cms.calls if call[0] == "PUT"])
-    cms.delay = 0.1
+    second, shown = threading.Event(), threading.Event()
+    cms.failures.update(media=[None, second], onsite=[None, shown])
     person.presses("Show now")
     until(lambda: person.reads("Sending 2 of 4"))
+    second.set()
     until(lambda: person.reads("Putting it on the screen"))
     assert not person.button("Cancel").get_sensitive()
+    until(lambda: disks.given_back)  # the stick is free when the last file is sent
+    assert cms.programme is None
+    shown.set()
     until(lambda: person.reads("Done"))
     assert len(cms.programme["items"]) == 4 and cms.programme["mode"] == "replace"
-    assert disks.given_back_at == [0], "the stick is free when the last file is sent"
     person.presses("Undo")
     until(lambda: cms.programme is None)
 
 
 def test_cancel_changes_nothing_and_goes_back(cms, person):
     ready_to_send(person)
-    cms.delay = 0.1
+    cms.failures["media"] = [None, threading.Event()]
     person.presses("Show now")
     until(lambda: person.reads("Sending 2 of 4"))
     person.presses("Cancel")
@@ -161,11 +166,11 @@ def test_cancel_changes_nothing_and_goes_back(cms, person):
 
 def test_closing_while_sending_changes_nothing(cms, disks, person):
     ready_to_send(person)
-    cms.delay = 0.1
+    cms.failures["media"] = [None, threading.Event()]
     person.presses("Show now")
     until(lambda: person.reads("Sending 2 of 4"))
     person.window.close()
-    until(lambda: disks.given_back_at)
+    until(lambda: disks.given_back)
     assert cms.programme is None
 
 

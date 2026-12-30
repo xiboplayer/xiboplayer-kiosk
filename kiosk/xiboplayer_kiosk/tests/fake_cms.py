@@ -56,7 +56,8 @@ class FakeCms:
         self.pins: list[str | None] = []
         # What to do with the next calls to a path: "drop" closes the
         # connection, "drop_after" does the work and then closes it, a number
-        # is a status, (status, name) an error with its name.
+        # is a status, (status, name) an error with its name, and an Event
+        # holds the call until the test has seen what the window shows.
         self.failures: dict[str, list] = {}
         self.delay = 0.0
         self.lock = threading.Lock()
@@ -253,6 +254,8 @@ class FakeCms:
                     return
                 body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
                 time.sleep(cms.delay)
+                if isinstance(failure, threading.Event):
+                    failure.wait(20)
                 if isinstance(failure, tuple):
                     self.reply(failure[0], {"error": failure[1], "message": "Told to"}, {})
                     return

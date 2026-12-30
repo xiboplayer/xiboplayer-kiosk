@@ -50,9 +50,15 @@ def test_no_thumbnail_for_what_is_not_a_picture(tmp_path):
     assert thumbnails.make(file_with(tmp_path, samples.mp4(40, 30), "a.mp4"), 160) is None
 
 
-@pytest.mark.parametrize("data", [samples.png(40, 30)[:60], samples.jpeg_header(40, 30), b"\x89PNG\r\n\x1a\nnothing"])
+@pytest.mark.parametrize("data", [samples.jpeg_header(40, 30), b"\x89PNG\r\n\x1a\nnothing"])
 def test_a_damaged_picture_has_no_thumbnail(tmp_path, data):
     assert thumbnails.make(file_with(tmp_path, data), 160) is None
+
+
+def test_a_picture_cut_short_does_no_harm(tmp_path):
+    """Older versions of the library give the part that is there."""
+    small = thumbnails.make(file_with(tmp_path, samples.png(40, 30)[:60]), 160)
+    assert small is None or (small.width, small.height) == (40, 30)
 
 
 def test_a_picture_too_big_for_the_memory_is_not_opened(tmp_path, monkeypatch):
