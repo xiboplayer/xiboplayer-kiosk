@@ -220,3 +220,13 @@ choose_disk() {
     # Every line of the menu goes to a label
     for l in $(awk '$1=="item"{print $2}' "$menu"); do grep -qx ":$l" "$menu"; done
 }
+
+# download.fedoraproject.org sends each computer to a mirror of its choice, and
+# the installer waits minutes for one that does not answer.
+@test "every entry of the network menu takes the installer from Fedora's own server" {
+    menu="$REPO_ROOT/ipxe/boot.ipxe"
+    [ "$(grep -c '^kernel ' "$menu")" -ge 3 ]
+    run grep -c '^kernel .* inst\.stage2=${installer} ' "$menu"
+    [ "$output" -eq "$(grep -c '^kernel ' "$menu")" ]
+    grep -qxF 'set installer https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/${arch}/os' "$menu"
+}

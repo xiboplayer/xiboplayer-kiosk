@@ -27,6 +27,9 @@ iseq ${buildarch} arm64 && set arch aarch64 || set arch x86_64
 set fedora-mirror http://download.fedoraproject.org/pub/fedora/linux/releases/45/Everything/${arch}/os
 set kernel-url ${fedora-mirror}/images/pxeboot/vmlinuz
 set initrd-url ${fedora-mirror}/images/pxeboot/initrd.img
+# The installer itself speaks HTTPS, and one address does not depend on the
+# mirror that the redirector chooses
+set installer https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/${arch}/os
 
 # DHCP
 isset ${ip} || dhcp || goto failed
@@ -43,19 +46,19 @@ goto ${selected}
 
 :chromium
 echo Installing xiboplayer kiosk (default: Chromium)...
-kernel ${kernel-url} inst.stage2=${fedora-mirror} inst.ks=${ks-base}/xiboplayer-kiosk.ks xibo.profile=chromium rd.neednet=1 ip=dhcp
+kernel ${kernel-url} inst.stage2=${installer} inst.ks=${ks-base}/xiboplayer-kiosk.ks xibo.profile=chromium rd.neednet=1 ip=dhcp
 initrd ${initrd-url}
 boot || goto failed
 
 :electron
 echo Installing xiboplayer kiosk (default: Electron)...
-kernel ${kernel-url} inst.stage2=${fedora-mirror} inst.ks=${ks-base}/xiboplayer-kiosk.ks xibo.profile=electron rd.neednet=1 ip=dhcp
+kernel ${kernel-url} inst.stage2=${installer} inst.ks=${ks-base}/xiboplayer-kiosk.ks xibo.profile=electron rd.neednet=1 ip=dhcp
 initrd ${initrd-url}
 boot || goto failed
 
 :atomic
 echo Installing the xiboplayer kiosk that updates itself...
-kernel ${kernel-url} inst.stage2=${fedora-mirror} inst.ks=${ks-base}/xiboplayer-kiosk-atomic.ks xibo.profile=chromium rd.neednet=1 ip=dhcp
+kernel ${kernel-url} inst.stage2=${installer} inst.ks=${ks-base}/xiboplayer-kiosk-atomic.ks xibo.profile=chromium rd.neednet=1 ip=dhcp
 initrd ${initrd-url}
 boot || goto failed
 
