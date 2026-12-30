@@ -41,6 +41,19 @@ def _button(text: str, call: Callable[[], None], *classes: str) -> Gtk.Button:
     return button
 
 
+# Ubuntu 24.04 has libadwaita 1.5, without the two widgets below.
+def _spinner(size: int, **properties) -> Gtk.Widget:
+    if hasattr(Adw, "Spinner"):
+        return Adw.Spinner(height_request=size, width_request=size, **properties)
+    return Gtk.Spinner(height_request=size, width_request=size, spinning=True, **properties)
+
+
+def _button_box() -> Gtk.Widget:
+    if hasattr(Adw, "WrapBox"):
+        return Adw.WrapBox(child_spacing=6, line_spacing=6)
+    return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, halign=Gtk.Align.START)
+
+
 def _row(title: str, subtitle: str = "", icon: str = "", **properties) -> Adw.ActionRow:
     """A line of a list; names of files and displays are never read as markup."""
     row = Adw.ActionRow(use_markup=False, title=title, subtitle=subtitle, title_lines=0, subtitle_lines=0, **properties)
@@ -181,7 +194,7 @@ class MessagePage(Page):
 class WaitPage(Page):
     def __init__(self, title: str, room: tuple[int, int]):
         super().__init__(title, room)
-        self.body.append(Adw.Spinner(height_request=48, width_request=48))
+        self.body.append(_spinner(48))
         self.body.append(_label(title, "title-4", justify=Gtk.Justification.CENTER))
 
 
@@ -524,8 +537,8 @@ class ChatPage(Page):
         super().__init__(_("Add content"), room, buttons=[self._undo, _button(_("Close"), on_close)])
         self.body.set_valign(Gtk.Align.END)
         self._lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        self._waits = Adw.Spinner(height_request=32, width_request=32, halign=Gtk.Align.START)
-        self._choices = Adw.WrapBox(child_spacing=6, line_spacing=6)
+        self._waits = _spinner(32, halign=Gtk.Align.START)
+        self._choices = _button_box()
         self._now = Adw.PreferencesGroup(title=_("Added at this screen"))
         self._now_row: Adw.ActionRow | None = None
         for widget in (self._lines, self._waits, self._choices, self._now):
@@ -556,7 +569,8 @@ class ChatPage(Page):
         self._line(text, mine=False)
         if more:
             self._lines.append(more)
-        self._choices.remove_all()
+        while old := self._choices.get_first_child():
+            self._choices.remove(old)
         for name, call in choices:
             self._choices.append(_button(name, call))
         self._undo.set_visible(undo)
@@ -604,7 +618,7 @@ class CheckPage(Page):
         self._rows: dict[str, tuple[Gtk.Widget, str]] = {}
         self._group = Adw.PreferencesGroup()
         self.body.append(self._group)
-        self._spinner = Adw.Spinner(height_request=32, width_request=32)
+        self._spinner = _spinner(32)
         self.body.append(self._spinner)
         self.first = self._again
 
