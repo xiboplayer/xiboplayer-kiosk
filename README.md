@@ -52,7 +52,8 @@ All images ship with: xiboplayer-electron + xiboplayer-chromium + arexibo, VLC +
 - **First-boot registration wizard** — single-window Python + GTK4 + libadwaita wizard with sidebar categories (Language / Keyboard / Wi-Fi / Timezone / Player / CMS / Settings) and inline content panels (`Adw.NavigationSplitView`). Ctrl+R re-opens it in reconfigure mode
 - **Session holder** — keeps GNOME Kiosk alive with health monitoring and auto-restart
 - **Systemd user service** — manages the player process with resource limits
-- **Keyboard shortcuts** — Ctrl+I (show IP/status), Ctrl+R (reconfigure CMS)
+- **Keyboard shortcuts** — Ctrl+I (show IP/status), Ctrl+R (reconfigure CMS), Ctrl+N (screen assistant)
+- **Screen assistant** — plug in a USB stick or press Ctrl+N to add photos, videos and PDFs at the screen itself, with a PIN, while the present content keeps playing. Also checks the screen step by step. In English, Catalan and Spanish. Needs a CMS with the on-site interface
 - **Dunst notifications** — persistent status overlay for connection state
 - **Player-agnostic** — works with any Xibo player via the alternatives system
 
@@ -121,6 +122,7 @@ inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kicks
 | `xibo-keyd-run.sh` | `/usr/share/xiboplayer-kiosk/` | Keyboard shortcut bridge (keyd→user session) |
 | `xibo-show-ip.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+I: show IP/CMS/status |
 | `xibo-show-cms.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+R: show CMS info, offer reconfigure |
+| `xibo-assistant` | `/usr/share/xiboplayer-kiosk/` | Ctrl+N or a USB stick: screen assistant |
 | `keyd-xibo.conf` | `/etc/keyd/xibo.conf` | Keyboard shortcut definitions |
 | `dunstrc` | `/usr/share/xiboplayer-kiosk/` | Notification daemon configuration |
 | `gnome-kiosk-script` | `/etc/skel/.local/bin/` | Dispatcher installed for new users |

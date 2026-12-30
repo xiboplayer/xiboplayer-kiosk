@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+**Screen assistant** (#243): plug in a USB stick or press **Ctrl+N** to add photos, videos and PDFs at the screen itself. A window opens above the content, which keeps playing, and asks for the PIN of the screen. It adds the files to the programme or puts them in its place, until the day you choose, with undo. *Check this screen* goes through network, CMS, player and disk and opens the panel that solves each point. Works with the keyboard alone, in landscape and portrait, in English, Catalan and Spanish. New packages needed: `udisks2`, `polkit`, `qrencode`.
+
 ## 0.5.4 (2026-11-18)
 
 Packaging-only release. RPMs are now built for **Fedora 44 and 45**.
