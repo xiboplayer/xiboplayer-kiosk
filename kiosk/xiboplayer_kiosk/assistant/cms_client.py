@@ -152,6 +152,7 @@ class CmsClient:
         self._config = config
         self._base = config.cms_url
         self._retry_delays = tuple(retry_delays)
+        self.on_retry: Callable[[], None] | None = None  # the connection was lost
         self._found = False
         self._token = ""
         self._display_id = 0
@@ -263,6 +264,8 @@ class CmsClient:
                         raise CmsError("denied") from None
                     renewed = True
                 elif error.code in _AGAIN and repeat and delays:
+                    if self.on_retry:
+                        self.on_retry()
                     if cancel.wait(max(delays.pop(0), min(error.retry_after, 30))):
                         raise CmsError("cancelled") from None
                 else:

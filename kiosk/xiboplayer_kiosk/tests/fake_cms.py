@@ -58,6 +58,7 @@ class FakeCms:
         self.lock = threading.Lock()
         self.server = ThreadingHTTPServer(("127.0.0.1", port), self._handler())
         self.server.daemon_threads = True
+        self.server.handle_error = lambda *_: None  # connections cut on purpose
 
     @property
     def url(self) -> str:
