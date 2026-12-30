@@ -35,5 +35,5 @@ jobs:
             /^%pre/ || /^%post/ { p=1; print "#!/bin/bash"; next }
             /^%end/ && p { p=0; print ""; next }
             p
-          ' kickstart/xiboplayer-kiosk.ks > /tmp/ks-blocks.sh
+          ' kickstart/*.ks > /tmp/ks-blocks.sh
           shellcheck -S error -s bash /tmp/ks-blocks.sh
