@@ -22,11 +22,12 @@ from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 
 from ..i18n import _
 from . import pages, player_config, qr, stick, texts, thumbnails
+from .chat import Chat
 from .checks import Line, check, how_to_set_a_pin
-from .cms_client import Cancel, CmsClient, CmsError, DisplayState, Media
+from .cms_client import Cancel, CmsClient, CmsError, DisplayState, Media, Reply
 from .contract import ContractViolation
 from .flow import Result, Sending, Session, Step
-from .player_config import PlayerConfigError
+from .player_config import PlayerConfig, PlayerConfigError
 from .stick import Found, StickFile
 from .udisks import Mounts, StickError, Volume
 from .worker import Worker
@@ -46,12 +47,15 @@ class AssistantWindow(Adw.ApplicationWindow):
         super().__init__(application=app, title=_("Add content"), resizable=False)
         self._mounts, self._load, self._connect, self._checks = mounts, load, connect, checks
         self._device, self._on_closed = device, on_closed
-        self._cms, self._disk, self._checker = (Worker(GLib.idle_add) for _number in range(3))
+        self._cms, self._disk, self._checker, self._waker = (Worker(GLib.idle_add) for _number in range(4))
 
         self.screen, self._small, self.room = self._measure()
         self._session: Session | None = None  # once the CMS has answered
         self._opened: Session | None = None  # the same, for the thread of the CMS
+        self._config: PlayerConfig | None = None
         self._address = ""
+        self._chat: Chat | None = None  # after the PIN
+        self._talking = Cancel()
         self._after_pin: Callable[[], None] = self._first_page
         self._home: pages.HomePage | None = None
         self._sticks: tuple[Volume, ...] = ()
@@ -61,7 +65,8 @@ class AssistantWindow(Adw.ApplicationWindow):
         self._offered: tuple[StickFile, ...] = ()  # the files on the list of the stick
         self._sent: dict[StickFile, Media] = {}
         self._sending: Sending | None = None
-        self._choice: tuple[str, int, datetime | None] = ("replace", 10, None)
+        self._work: Callable[[Sending], object] = Sending.send_files
+        self._on_worked: Callable[[object], None] = lambda _made: None
         self._busy = False  # files are on their way
         self._last_step = Step(1, 1, 0.0)
         self._panel_open = False
@@ -152,12 +157,14 @@ class AssistantWindow(Adw.ApplicationWindow):
             if self._last_step.files_sent:
                 return True  # it is being put on the screen, a matter of seconds
             self._sending.cancel.set()
+        self._talking.set()
         if self._timer:
             GLib.source_remove(self._timer)
             self._timer = 0
         self._leave_stick.set()
         self._mounts.disks.stop()
         self._checker.stop()
+        self._waker.stop()
         if self._session:
             self._session.close()
 
@@ -194,7 +201,7 @@ class AssistantWindow(Adw.ApplicationWindow):
     # -- PIN -----------------------------------------------------------------
 
     def start(self) -> None:
-        self._session = self._opened = None
+        self._session = self._opened = self._chat = None
         self._after_pin = self._first_page
         self._show_pin()
         self._cms.do(self._open_session, self._on_session, self._on_no_session)
@@ -205,9 +212,9 @@ class AssistantWindow(Adw.ApplicationWindow):
         return page
 
     def _open_session(self) -> Session:
-        config = self._load()
-        self._address = config.cms_url
-        session = Session(self._connect(config))
+        self._config = self._load()
+        self._address = self._config.cms_url
+        session = Session(self._connect(self._config))
         session.open()
         self._opened = session
         return session
@@ -239,7 +246,15 @@ class AssistantWindow(Adw.ApplicationWindow):
             if self._opened is None:
                 raise CmsError("offline")
             self._opened.unlock(pin)
-        self._cms.do(unlock, lambda _a: self._after_pin(), self._on_pin_refused)
+        self._cms.do(unlock, lambda _a: self._on_unlocked(), self._on_pin_refused)
+
+    def _on_unlocked(self) -> None:
+        if self._chat is None:
+            chat = self._chat = Chat(self._session)
+            # With a connection of its own, so that nothing else has to wait for it.
+            self._waker.do(lambda: chat.greet(self._connect(self._config), self._talking),
+                           lambda _a: self._hide_talk_if_none())
+        self._after_pin()
 
     def _on_pin_refused(self, error: Exception) -> None:
         page = self._nav.get_visible_page()
@@ -282,6 +297,8 @@ class AssistantWindow(Adw.ApplicationWindow):
         self._after_pin = self._first_page
         self._home = pages.HomePage(self.room, on_stick=self._read_stick, on_phone=self._show_phone,
                                     on_check=self._show_checks, on_remove=self._remove)
+        if self._chat and self._chat.available:
+            self._home.offer_talk(_("Tell me what you want"), self._say)
         self._home.show_sticks(self._sticks)
         self._home.show_state(self._session.state)
         self._show(self._home, alone=True)
@@ -342,6 +359,8 @@ class AssistantWindow(Adw.ApplicationWindow):
             return
         self._offered = tuple(found.files)
         page = pages.FilesPage(self.room, found, state.max_bytes, self.screen, self._on_files)
+        if self._chat and self._chat.available:
+            page.offer_talk(_("Or tell me: only these, until Sunday"), lambda text: self._send_and_say(page.chosen(), text))
         self._show(page, instead=True)
         leave = self._leave_stick
         for file in found.files:
@@ -374,16 +393,25 @@ class AssistantWindow(Adw.ApplicationWindow):
     # -- sending -------------------------------------------------------------
 
     def _send(self, files: list[StickFile], choice: tuple[str, int, datetime | None]) -> None:
+        self._start_sending(files, lambda sending: sending.run(*choice), self._on_sent)
+
+    def _send_and_say(self, files: list[StickFile], text: str) -> None:
+        def sent() -> None:
+            self._go_home()
+            self._say(text, sending=self._sending)
+        self._start_sending(files, Sending.send_files, lambda _media: sent())
+
+    def _start_sending(self, files: list[StickFile], work: Callable, done: Callable) -> None:
         if not (self._sent and self._sending and self._sending.files == tuple(files)):
             self._sending = Sending(self._session, files, self._offered, sent=self._sent)
-        self._choice = choice
+        self._work, self._on_worked = work, done
         self._run_sending()
 
     def _run_sending(self) -> None:
-        sending, choice = self._sending, self._choice
+        sending, work, done = self._sending, self._work, self._on_worked
         sending.cancel = Cancel()
         page = pages.ProgressPage(self.room, sending.cancel.set)
-        if self._is_on(pages.ChoicesPage):
+        if self._is_on(pages.ChoicesPage) or self._is_on(pages.FilesPage):
             self._show(page)
         else:
             self._show(page, alone=True)
@@ -397,7 +425,12 @@ class AssistantWindow(Adw.ApplicationWindow):
                 told = step
                 self._cms.tell(self._on_step, page, step)
         sending.progress = progress
-        self._cms.do(lambda: sending.run(*choice), self._on_sent, self._on_not_sent)
+
+        def worked(made: object) -> None:
+            self._busy = False
+            self._touched()
+            done(made)
+        self._cms.do(lambda: work(sending), worked, self._on_not_sent)
 
     def _on_step(self, page: pages.ProgressPage, step: Step) -> None:
         page.show_step(step)
@@ -409,8 +442,6 @@ class AssistantWindow(Adw.ApplicationWindow):
         self._last_step = step
 
     def _on_sent(self, result: Result) -> None:
-        self._busy = False
-        self._touched()
         self._go_home()
         now = datetime.now().astimezone()
         text = "\n".join((_("The screen shows it in a moment."), f"{texts.until(result.programme.until, now)}.",
@@ -462,6 +493,68 @@ class AssistantWindow(Adw.ApplicationWindow):
         self._open_stick = volume  # so that it is closed first
         self._go_home()
         self._read_stick(volume)
+
+    # -- saying it instead of choosing ---------------------------------------
+
+    def _say(self, text: str, said: str = "", sending: Sending | None = None) -> None:
+        """The words go to the CMS; ``said`` is what the person sees, like the name of a button."""
+        self._talk(said or text, lambda: self._chat.say(text, sending, self._talking),
+                   lambda: self._say(text, said, sending), sending)
+
+    def _undo_said(self) -> None:
+        self._talk(_("Undo"), lambda: self._chat.undo(_("Undo")), self._undo_said)
+
+    def _talk(self, said: str, call: Callable[[], Reply | None], again: Callable[[], None],
+              sending: Sending | None = None) -> None:
+        page = self._nav.get_visible_page()
+        if not isinstance(page, pages.ChatPage):
+            page = pages.ChatPage(self.room, on_say=self._say, on_undo=self._undo_said, on_close=self.close)
+            self._show(page)
+        page.wait(said, _("You can remove the USB stick.") if sending else "")
+        self._cms.do(call, lambda reply: self._on_reply(page, reply, sending),
+                     lambda error: self._on_no_reply(page, error, again, sending))
+
+    def _on_reply(self, page: pages.ChatPage, reply: Reply | None, sending: Sending | None) -> None:
+        self._touched()
+        state = self._session.state
+        self._home.show_state(state)
+        more = pages.refused_list(Result(None, None, tuple(sending.refused)), state.max_bytes) if sending else None
+        if reply is None:
+            page.answer(_("The screen shows again what it had before."), state.programme)
+            return
+        choices = [(option.label, lambda option=option: self._say(option.message, option.label))
+                   for option in reply.suggestions]
+        page.answer(reply.text, state.programme, choices, undo=reply.undo, more=more)
+
+    def _on_no_reply(self, page: pages.ChatPage, error: Exception, again: Callable[[], None],
+                     sending: Sending | None) -> None:
+        self._touched()
+
+        def once_more() -> None:
+            self._go_home()
+            again()
+        if self._pin_again(error, once_more):
+            return
+        self._hide_talk_if_none()
+        code = self._code(error)
+        if not self._chat.available:
+            code = "assistant_unavailable"
+        title, text = texts.about_error(code, self._address)
+        if self._chat.available:
+            choices = [(_("Try again"), again)] if texts.tries_again(code) else []
+            page.answer(f"{title}. {text}", self._session.state.programme, choices)
+        elif self._nav.get_visible_page() is page:
+            def go_on() -> None:
+                self._go_home()
+                if sending:
+                    self._on_files(list(sending.files))  # they are in the CMS already
+            self._message(title, text, "dialog-information-symbolic", [(_("Go on"), go_on)], instead=True)
+
+    def _hide_talk_if_none(self) -> None:
+        if self._chat and not self._chat.available:
+            stack = self._nav.get_navigation_stack()
+            for number in range(stack.get_n_items()):
+                stack.get_item(number).no_talk()
 
     # -- undo and remove -----------------------------------------------------
 

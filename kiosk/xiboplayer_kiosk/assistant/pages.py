@@ -15,7 +15,7 @@ from gi.repository import Adw, Gdk, GLib, Gtk, Pango  # noqa: E402
 from ..i18n import _, ngettext
 from . import qr, texts
 from .checks import Line, State
-from .cms_client import DisplayState, is_pin
+from .cms_client import MAX_MESSAGE, DisplayState, Programme, is_pin
 from .flow import DEFAULT_SECONDS, Result, Step, last_days
 from .stick import Found, StickFile
 from .thumbnails import Thumbnail
@@ -49,6 +49,41 @@ def _row(title: str, subtitle: str = "", icon: str = "", **properties) -> Adw.Ac
     return row
 
 
+def _choice_row(title: str, choices: Sequence[str]) -> Adw.ComboRow:
+    """A line with a list to choose from; a plain one would cut the texts at 20 letters."""
+    row = Adw.ComboRow(title=title, model=Gtk.StringList.new(choices))
+
+    def factory(marked: bool) -> Gtk.SignalListItemFactory:
+        def setup(_factory: Gtk.ListItemFactory, item: Gtk.ListItem) -> None:
+            box = Gtk.Box(spacing=12)
+            box.append(Gtk.Label(xalign=0, hexpand=True))
+            box.append(Gtk.Image(icon_name="object-select-symbolic", visible=marked))
+            item.set_child(box)
+
+        def show_mark(item: Gtk.ListItem) -> None:
+            item.get_child().get_last_child().set_opacity(item.get_position() == row.get_selected())
+
+        def bind(_factory: Gtk.ListItemFactory, item: Gtk.ListItem) -> None:
+            item.get_child().get_first_child().set_label(item.get_item().get_string())
+            item.mark = row.connect("notify::selected", lambda *_a: show_mark(item))
+            show_mark(item)
+        made = Gtk.SignalListItemFactory()
+        made.connect("setup", setup)
+        made.connect("bind", bind)
+        made.connect("unbind", lambda _factory, item: row.disconnect(item.mark))
+        return made
+    row.set_factory(factory(marked=False))
+    row.set_list_factory(factory(marked=True))
+    return row
+
+
+def _programme_row(programme: Programme) -> Adw.ActionRow:
+    row = _row(texts.about_programme(programme, datetime.now().astimezone()),
+               ", ".join(item.name for item in programme.items))
+    row.set_subtitle_lines(2)
+    return row
+
+
 def _opens(row: Adw.ActionRow, call: Callable[[], None]) -> Adw.ActionRow:
     row.set_activatable(True)
     row.add_suffix(Gtk.Image(icon_name="go-next-symbolic"))
@@ -69,15 +104,20 @@ class Page(Adw.NavigationPage):
         self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18, vexpand=True, valign=Gtk.Align.CENTER,
                             margin_top=12, margin_bottom=24, margin_start=24, margin_end=24)
         width = min(self.width, room[0])
-        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
-                                    child=Adw.Clamp(maximum_size=width, tightening_threshold=width, child=self.body))
-        toolbar = Adw.ToolbarView(content=scroll)
+        self._scroll = Gtk.ScrolledWindow(
+            hscrollbar_policy=Gtk.PolicyType.NEVER, vexpand=True,
+            child=Adw.Clamp(maximum_size=width, tightening_threshold=width, child=self.body))
+        toolbar = Adw.ToolbarView(content=self._scroll)
         # Without the button to minimise: there is no way back from that here.
         toolbar.add_top_bar(Adw.HeaderBar(decoration_layout=":close"))
         self.buttons = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=12, margin_bottom=18,
                                margin_start=24, margin_end=24)
         for button in buttons:
             self._add_button(button)
+        self._can_talk = False
+        self._talk = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER, width_request=width - 48, margin_top=12,
+                             margin_start=24, margin_end=24, visible=False)
+        toolbar.add_bottom_bar(self._talk)
         toolbar.add_bottom_bar(self.buttons)
         self.buttons.set_visible(self.buttons.get_first_child() is not None)
         self.set_child(toolbar)
@@ -87,6 +127,32 @@ class Page(Adw.NavigationPage):
         button.add_css_class("pill")
         self.buttons.append(button)
         self.buttons.set_visible(True)
+
+    def offer_talk(self, hint: str, on_say: Callable[[str], None]) -> None:
+        """A field above the buttons, to say what is wanted instead of choosing it."""
+        entry = Gtk.Entry(placeholder_text=hint, max_length=MAX_MESSAGE, hexpand=True)
+        entry.update_property([Gtk.AccessibleProperty.LABEL], [hint])
+        send = Gtk.Button(icon_name="go-next-symbolic", sensitive=False, tooltip_text=_("Send"),
+                          css_classes=["suggested-action", "circular"])
+
+        def say(_widget: Gtk.Widget) -> None:
+            text = entry.get_text().strip()
+            if text:
+                entry.set_text("")
+                on_say(text)
+        entry.connect("changed", lambda _e: send.set_sensitive(bool(entry.get_text().strip())))
+        entry.connect("activate", say)
+        send.connect("clicked", say)
+        self._talk.append(entry)
+        self._talk.append(send)
+        self._entry_to_talk = entry
+        self._talk.set_margin_bottom(0 if self.buttons.get_visible() else 18)
+        self._can_talk = True
+        self._talk.set_visible(True)
+
+    def no_talk(self) -> None:
+        self._can_talk = False
+        self._talk.set_visible(False)
 
     def _on_shown(self, _page: Adw.NavigationPage) -> None:
         if self.first:
@@ -259,10 +325,9 @@ class HomePage(Page):
             self._shown_row = None
         programme = state.programme
         self._shown.set_visible(bool(programme and programme.items))
+        self._talk.set_visible(self._can_talk and self._shown.get_visible())
         if programme and programme.items:
-            self._shown_row = _row(texts.about_programme(programme, datetime.now().astimezone()),
-                                   ", ".join(item.name for item in programme.items), subtitle_selectable=False)
-            self._shown_row.set_subtitle_lines(2)
+            self._shown_row = _programme_row(programme)
             remove = _button(_("Remove"), self._on_remove, "destructive-action")
             remove.set_valign(Gtk.Align.CENTER)
             self._shown_row.add_suffix(remove)
@@ -345,6 +410,7 @@ class FilesPage(Page):
         self._count.set_label(ngettext("{marked} of {count} file is marked.", "{marked} of {count} files are marked.",
                                        total).format(marked=count, count=total))
         self._next.set_sensitive(count > 0)
+        self._talk.set_sensitive(count > 0)
         self._all.set_label(_("Mark none") if count == total else _("Mark all"))
         self._all.set_visible(total > 1)
 
@@ -377,15 +443,13 @@ class ChoicesPage(Page):
         self.body.append(group)
 
         group = Adw.PreferencesGroup()
-        self._seconds = Adw.ComboRow(title=_("Each picture stays"), model=Gtk.StringList.new(
-            [texts.seconds(count) for count in SECONDS_OFFERED]))
+        self._seconds = _choice_row(_("Each picture stays"), [texts.seconds(count) for count in SECONDS_OFFERED])
         self._seconds.set_selected(SECONDS_OFFERED.index(DEFAULT_SECONDS))
         self._seconds.set_visible(any(file.info.kind == "image" for file in files))
         group.add(self._seconds)
         current = programme.until if programme else None
         self._days = last_days(now, current)
-        self._until = Adw.ComboRow(title=_("It stays on the screen"), model=Gtk.StringList.new(
-            [texts.until(day, now) for day in self._days]))
+        self._until = _choice_row(_("It stays on the screen"), [texts.until(day, now) for day in self._days])
         group.add(self._until)
         self.body.append(group)
         if current:
@@ -446,6 +510,71 @@ def refused_list(result: Result, max_bytes: int) -> Gtk.Widget | None:
     for file, code in result.refused:
         group.add(_row(file.name, texts.about_refused(code, max_bytes)))
     return group
+
+
+class ChatPage(Page):
+    """What was said and answered, and what is on the screen after it."""
+
+    width, wide = 600, True
+
+    def __init__(self, room: tuple[int, int], *, on_say: Callable[[str], None], on_undo: Callable[[], None],
+                 on_close: Callable[[], None]):
+        self._undo = _button(_("Undo"), on_undo)
+        self._undo.set_visible(False)
+        super().__init__(_("Add content"), room, buttons=[self._undo, _button(_("Close"), on_close)])
+        self.body.set_valign(Gtk.Align.END)
+        self._lines = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self._waits = Adw.Spinner(height_request=32, width_request=32, halign=Gtk.Align.START)
+        self._choices = Adw.WrapBox(child_spacing=6, line_spacing=6)
+        self._now = Adw.PreferencesGroup(title=_("Added at this screen"))
+        self._now_row: Adw.ActionRow | None = None
+        for widget in (self._lines, self._waits, self._choices, self._now):
+            self.body.append(widget)
+        self.offer_talk(_("Tell me what you want"), on_say)
+        self.first = self._entry_to_talk
+        # The newest line is the one to see.
+        self._scroll.get_vadjustment().connect("changed", lambda a: a.set_value(a.get_upper()))
+
+    def _line(self, text: str, mine: bool) -> None:
+        """Plain text in any case: the answer comes from outside."""
+        label = _label(text, *(["accent"] if mine else []), xalign=0, margin_top=9, margin_bottom=9, margin_start=12,
+                       margin_end=12)
+        box = Gtk.Box(css_classes=["card"], halign=Gtk.Align.END if mine else Gtk.Align.START,
+                      margin_start=48 if mine else 0, margin_end=0 if mine else 48)
+        box.append(label)
+        self._lines.append(box)
+
+    def wait(self, text: str, note: str = "") -> None:
+        """This was said, and the answer takes a moment."""
+        self._line(text, mine=True)
+        if note:
+            self._lines.append(_label(note, "dim-label", xalign=0))
+        self._set_waiting(True)
+
+    def answer(self, text: str, programme: Programme | None, choices: Iterable[tuple[str, Callable[[], None]]] = (),
+               *, undo: bool = False, more: Gtk.Widget | None = None) -> None:
+        self._line(text, mine=False)
+        if more:
+            self._lines.append(more)
+        self._choices.remove_all()
+        for name, call in choices:
+            self._choices.append(_button(name, call))
+        self._undo.set_visible(undo)
+        if self._now_row:
+            self._now.remove(self._now_row)
+        self._now_row = _programme_row(programme) if programme and programme.items else \
+            _row(_("Nothing was added at this screen."))
+        self._now.add(self._now_row)
+        self._set_waiting(False)
+        if not self.first:
+            self._entry_to_talk.grab_focus()
+
+    def _set_waiting(self, waiting: bool) -> None:
+        self._waits.set_visible(waiting)
+        self._now.set_visible(not waiting)
+        self._choices.set_visible(not waiting and self._choices.get_first_child() is not None)
+        self._talk.set_sensitive(not waiting)
+        self._undo.set_sensitive(not waiting)
 
 
 class PhonePage(Page):

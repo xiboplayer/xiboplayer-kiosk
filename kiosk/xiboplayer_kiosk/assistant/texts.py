@@ -114,6 +114,8 @@ def about_error(code: str, address: str) -> tuple[str, str]:
         return _("The CMS is busy"), _("Try again in a minute.")
     if code == "invalid":
         return _("The CMS did not accept the change"), _("Try again, or add the content at {address}.").format(address=address)
+    if code == "assistant_unavailable":
+        return _("This does not work with words now"), _("Go on with the buttons, they do the same.")
     if code == "stopped":
         return _("Something went wrong here"), _("The assistant stopped before it did something wrong. "
                                                  "Close it and start again.")
@@ -147,4 +149,4 @@ def about_programme(programme: Programme, now: datetime) -> str:
 
 def tries_again(code: str) -> bool:
     """True when the same thing can work a moment later."""
-    return code not in ("unsupported", "no_cms", "nothing_left", "stopped")
+    return code not in ("unsupported", "no_cms", "nothing_left", "assistant_unavailable", "stopped")
