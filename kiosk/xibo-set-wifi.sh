@@ -46,7 +46,7 @@ KEYMGMT="${3:-wpa-psk}"
 # --- input validation (authoritative source — see header) ---------------
 _validate_nm_string() {
     local label="$1" value="$2"
-    if printf '%s' "$value" | grep -qE $'[\x00-\x1f]'; then
+    if [[ $value == *[[:cntrl:]]* ]]; then
         echo "xibo-set-wifi.sh: $label contains control characters (newline/tab/null) — rejected" >&2
         exit 2
     fi
