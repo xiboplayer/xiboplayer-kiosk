@@ -142,7 +142,7 @@ class Sending:
         self._offered = frozenset(offered)  # the files on the list of this stick
         self.cancel = cancel or Cancel()
         self.refused: list[tuple[StickFile, str]] = []
-        self._progress = progress
+        self.progress = progress  # the window has a new page for each attempt
         self._settle = settle
         self._sent = {} if sent is None else sent  # shared when the files are chosen again
         self._files_done = False
@@ -216,7 +216,7 @@ class Sending:
 
     def _tell(self, waiting: bool = False, **changes) -> None:
         self._step = replace(self._step, waiting=waiting, **changes)
-        self._progress(self._step)
+        self.progress(self._step)
 
 
 def _is_there(file: StickFile) -> bool:

@@ -1,0 +1,201 @@
+"""The window itself, from the PIN to the programme.
+
+These tests open windows, so they only run when XIBO_WINDOW_TESTS is set:
+XIBO_WINDOW_TESTS=1 xvfb-run -a python3 -m pytest …/test_assistant_window.py
+"""
+
+import os
+import time
+
+import pytest
+
+if not os.environ.get("XIBO_WINDOW_TESTS"):
+    pytest.skip("opens windows: set XIBO_WINDOW_TESTS", allow_module_level=True)
+
+os.environ.setdefault("GSETTINGS_BACKEND", "memory")
+gi = pytest.importorskip("gi")
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+
+from xiboplayer_kiosk.assistant import pages  # noqa: E402
+from xiboplayer_kiosk.assistant.cms_client import CmsClient  # noqa: E402
+from xiboplayer_kiosk.assistant.player_config import PlayerConfig  # noqa: E402
+from xiboplayer_kiosk.assistant.udisks import Mounts, Volume  # noqa: E402
+from xiboplayer_kiosk.assistant.window import AssistantWindow  # noqa: E402
+from xiboplayer_kiosk.tests import media_samples as samples  # noqa: E402
+from xiboplayer_kiosk.tests.fake_cms import FakeCms  # noqa: E402
+
+
+class Disks:
+    """One stick that is always there, and what was done with it."""
+
+    def __init__(self, root):
+        self.root, self.given_back_at = root, []
+        self.count = lambda: 0
+
+    def volumes(self):
+        return [Volume("/stick", "/dev/sdz1", "HOLIDAYS", "vfat")]
+
+    def mount(self, _volume):
+        return self.root, True
+
+    def unmount(self, _volume):
+        self.given_back_at.append(self.count())
+
+    def watch(self, _changed):
+        pass
+
+    def stop(self):
+        pass
+
+
+def until(true, seconds=10):
+    end = time.monotonic() + seconds
+    while not true():
+        assert time.monotonic() < end, "it did not happen"
+        GLib.MainContext.default().iteration(False) or time.sleep(0.002)
+
+
+def inside(widget):
+    yield widget
+    child = widget.get_first_child()
+    while child:
+        yield from inside(child)
+        child = child.get_next_sibling()
+
+
+class Person:
+    """Who looks at the window and uses it."""
+
+    def __init__(self, window):
+        self.window = window
+
+    @property
+    def page(self):
+        return self.window.get_content().get_visible_page()
+
+    def reads(self, text):
+        return any(text in w.get_label() for w in inside(self.page) if isinstance(w, Gtk.Label) and w.get_mapped())
+
+    def button(self, text):
+        return next((w for w in inside(self.page) if isinstance(w, Gtk.Button) and w.get_label() == text), None)
+
+    def presses(self, text):
+        until(lambda: self.button(text) and self.button(text).get_sensitive())
+        self.button(text).emit("clicked")
+
+    def enters(self, pin):
+        until(lambda: isinstance(self.page, pages.PinPage))
+        entry = next(w for w in inside(self.page) if isinstance(w, Gtk.Editable) and w.get_mapped())
+        entry.set_text(pin)
+        entry.emit("activate")
+
+
+@pytest.fixture
+def cms():
+    with FakeCms() as server:
+        yield server
+
+
+@pytest.fixture
+def disks(tmp_path):
+    root = tmp_path / "HOLIDAYS"
+    root.mkdir()
+    for number in range(1, 5):
+        (root / f"{number}.png").write_bytes(samples.png(100 + number, 50))
+    return Disks(root)
+
+
+@pytest.fixture(scope="module")
+def app():
+    app = Adw.Application(application_id="org.xiboplayer.Test", flags=Gio.ApplicationFlags.NON_UNIQUE)
+    app.register()
+    return app
+
+
+@pytest.fixture
+def person(app, cms, disks):
+    config = PlayerConfig("Chromium", "xiboplayer-chromium.service", cms.url, "server-key", "pwa-1")
+    closed = []
+    window = AssistantWindow(app, Mounts(disks), load=lambda: config, on_closed=lambda: closed.append(True),
+                             connect=lambda c: CmsClient(c, retry_delays=(0, 0)))
+    window.present()
+    yield Person(window)
+    if not window.is_closing:
+        until(lambda: not window._busy)
+        window.close()
+    until(lambda: closed)
+
+
+def ready_to_send(person):
+    person.enters("2468")
+    person.presses("Next")
+    until(lambda: isinstance(person.page, pages.ChoicesPage))
+
+
+def test_from_the_pin_to_the_screen_and_back(cms, disks, person):
+    ready_to_send(person)
+    disks.count = lambda: len([call for call in cms.calls if call[0] == "PUT"])
+    cms.delay = 0.1
+    person.presses("Show now")
+    until(lambda: person.reads("Sending 2 of 4"))
+    until(lambda: person.reads("Putting it on the screen"))
+    assert not person.button("Cancel").get_sensitive()
+    until(lambda: person.reads("Done"))
+    assert len(cms.programme["items"]) == 4 and cms.programme["mode"] == "replace"
+    assert disks.given_back_at == [0], "the stick is free when the last file is sent"
+    person.presses("Undo")
+    until(lambda: cms.programme is None)
+
+
+def test_cancel_changes_nothing_and_goes_back(cms, person):
+    ready_to_send(person)
+    cms.delay = 0.1
+    person.presses("Show now")
+    until(lambda: person.reads("Sending 2 of 4"))
+    person.presses("Cancel")
+    until(lambda: isinstance(person.page, pages.ChoicesPage))
+    assert cms.programme is None
+
+
+def test_closing_while_sending_changes_nothing(cms, disks, person):
+    ready_to_send(person)
+    cms.delay = 0.1
+    person.presses("Show now")
+    until(lambda: person.reads("Sending 2 of 4"))
+    person.window.close()
+    until(lambda: disks.given_back_at)
+    assert cms.programme is None
+
+
+def test_try_again_goes_on_after_a_lost_connection(cms, person):
+    ready_to_send(person)
+    cms.failures["media"] = [None, "drop", "drop", "drop"]
+    person.presses("Show now")
+    until(lambda: person.button("Try again"))
+    assert cms.programme is None and len(cms.media) == 1
+    person.presses("Try again")
+    until(lambda: person.reads("Done"))
+    assert len(cms.programme["items"]) == len(cms.media) == 4, "no file is sent twice"
+
+
+def test_a_pin_that_changes_meanwhile_is_asked_for_again(cms, person):
+    ready_to_send(person)
+    cms.pin = "1357"
+    person.presses("Show now")
+    until(lambda: person.reads("The PIN has changed"))
+    assert cms.programme is None
+    person.enters("1357")
+    until(lambda: person.reads("Done"))
+    assert len(cms.programme["items"]) == 4
+
+
+def test_remove_what_was_added(cms, person):
+    ready_to_send(person)
+    person.presses("Show now")
+    until(lambda: person.reads("Done"))
+    person.window._go_home()
+    person.presses("Remove")
+    until(lambda: cms.programme is None)
+    until(lambda: not person.button("Remove"))

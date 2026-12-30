@@ -336,6 +336,17 @@ def test_cancel_leaves_the_screen_as_it_was(cms, ready, stick):
     assert cms.programme is None and len(cms.media) <= 3
 
 
+def test_each_attempt_tells_its_own_page(cms, ready, stick):
+    # The window shows a new page when it tries again, with the same files.
+    first, second = [], []
+    sending = Sending(ready, files_of(stick), files_of(stick), settle=0)
+    sending.progress = first.append
+    sending.send_files()
+    sending.progress = second.append
+    sending.run("replace", 10, None)
+    assert first[-1].files_sent and second[-1].files_sent
+
+
 def test_progress(ready, stick):
     steps = []
     send(ready, stick, progress=steps.append)
