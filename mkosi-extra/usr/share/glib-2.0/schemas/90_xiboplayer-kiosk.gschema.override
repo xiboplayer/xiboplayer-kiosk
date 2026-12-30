@@ -91,3 +91,9 @@ primary-color='#000000'
 [org.gnome.desktop.peripherals.touchpad]
 tap-to-click=true
 tap-and-drag=true
+
+# USB sticks are only opened by the screen assistant, and only to read them.
+# The session would mount every stick writable as soon as it is plugged in.
+[org.gnome.desktop.media-handling]
+automount=false
+automount-open=false

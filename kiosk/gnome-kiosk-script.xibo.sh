@@ -33,6 +33,9 @@ gsettings set org.gnome.settings-daemon.plugins.power idle-dim false
 gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
 gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type 'nothing'
 gsettings set org.gnome.settings-daemon.plugins.power power-button-action 'nothing'
+# The session does not mount USB sticks: the screen assistant does, to read only.
+gsettings set org.gnome.desktop.media-handling automount false
+gsettings set org.gnome.desktop.media-handling automount-open false
 # GNOME donation popup fix. The correct key per 0x0's Singularity 4 #374 is
 # donation-reminder-enabled on the housekeeping plugin. The old
 # show-donation-popup key was confirmed ineffective in S6 #370 on 0.4.19.

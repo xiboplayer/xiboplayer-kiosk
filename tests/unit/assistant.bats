@@ -60,3 +60,12 @@ fake() {
     [ "$first_boot" -lt "$watcher" ] && [ "$watcher" -lt "$health" ]
     sed -n "$((watcher + 1))p" "$script" | grep -q '&$'
 }
+
+@test "the session leaves USB sticks to the assistant, which opens them to read only" {
+    defaults="$REPO_ROOT/mkosi-extra/usr/share/glib-2.0/schemas/90_xiboplayer-kiosk.gschema.override"
+    sed -n '/^\[org.gnome.desktop.media-handling\]/,/^\[/p' "$defaults" | grep -qx 'automount=false'
+    script="$REPO_ROOT/kiosk/gnome-kiosk-script.xibo.sh"
+    setting=$(grep -n '^gsettings set org.gnome.desktop.media-handling automount false$' "$script" | cut -d: -f1)
+    watcher=$(grep -n 'xiboplayer_kiosk.assistant.watcher' "$script" | head -1 | cut -d: -f1)
+    [ "$setting" -lt "$watcher" ]
+}
