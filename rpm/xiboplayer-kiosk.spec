@@ -13,6 +13,7 @@ BuildRequires:  systemd-rpm-macros
 BuildRequires:  gettext
 BuildRequires:  python3-pytest
 BuildRequires:  python3-gobject
+BuildRequires:  gobject-introspection
 BuildRequires:  gtk4
 BuildRequires:  libadwaita
 BuildRequires:  gdk-pixbuf2
@@ -36,10 +37,12 @@ Requires:       dconf
 Requires:       glib2
 Requires:       alternatives
 # The assistant to add content at the screen: the window, the USB sticks (mounted
-# by udisks, which asks polkit), and the code for the phone.
+# by udisks, which asks polkit), and the code for the phone. GTK's typelib needs
+# the one of cairo, which is in gobject-introspection.
 Requires:       gtk4
 Requires:       libadwaita
 Requires:       gdk-pixbuf2
+Requires:       gobject-introspection
 Requires:       udisks2
 Requires:       polkit
 Requires:       qrencode
