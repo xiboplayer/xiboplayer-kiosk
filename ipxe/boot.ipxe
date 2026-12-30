@@ -18,7 +18,7 @@
 # Use Ctrl+R after boot to switch player anytime.
 
 set menu-timeout 30000
-set ks-base https://raw.githubusercontent.com/xibo-players/xiboplayer-kiosk/main/kickstart
+set ks-base https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart
 
 # Auto-detect architecture
 iseq ${buildarch} arm64 && set arch aarch64 || set arch x86_64

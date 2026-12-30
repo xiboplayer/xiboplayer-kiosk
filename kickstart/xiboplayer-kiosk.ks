@@ -5,7 +5,7 @@
 #
 # Usage:
 #   Boot from Fedora netinstall and add to kernel cmdline:
-#   inst.ks=https://raw.githubusercontent.com/xibo-players/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk.ks
+#   inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk.ks
 #
 # Or create a custom ISO with this kickstart embedded.
 

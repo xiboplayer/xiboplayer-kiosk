@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   rpm:
-    uses: xiboplayer/.github/.github/workflows/build-rpm.yml@610b4ef8766da85cc28614262d3d48f1d32acce9  # main
+    uses: xiboplayer/.github/.github/workflows/build-rpm.yml@ddd40ff267ecd0b3197818d1dec5a5c665803839  # main
     with:
       package-name: xiboplayer-kiosk
       rpm-spec: 'rpm/xiboplayer-kiosk.spec'
