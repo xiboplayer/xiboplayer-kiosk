@@ -55,15 +55,19 @@ def _apply_dark_theme() -> None:
         pass
 
 
+PANELS = {"wifi": "_show_wifi", "cms": "_show_cms", "player": "_show_player", "timezone": "_show_timezone"}
+
+
 class KioskApp(Adw.Application):
     """Adw.Application that owns the KioskWindow + per-category panels."""
 
-    def __init__(self, mode: str):
+    def __init__(self, mode: str, panel: str = ""):
         super().__init__(
             application_id="org.xiboplayer.Kiosk",
             flags=Gio.ApplicationFlags.NON_UNIQUE,
         )
         self.mode = mode
+        self.panel = panel
         self.state: KioskState | None = None
         self.doas = DoasRunner()
         self._window: KioskWindow | None = None
@@ -80,6 +84,8 @@ class KioskApp(Adw.Application):
             version=self._version(),
         )
         self._window.present()
+        if self.panel:
+            getattr(self, PANELS[self.panel])()
 
     # ── category dispatch ───────────────────────────────────────────────
 
