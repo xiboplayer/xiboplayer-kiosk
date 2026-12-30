@@ -171,6 +171,11 @@ if ! has_cms_config; then
 fi
 systemctl --user start "$PLAYER_SERVICE" 2>/dev/null || true
 
+# Open the assistant when a USB stick with content is plugged in (#243). Not
+# during the first boot, where a stick may bring the settings of the kiosk.
+PYTHONPATH="$XIBO_KIOSK_DIR" python3 -m xiboplayer_kiosk.assistant.watcher 2>&1 \
+    | logger -t xibo-assistant &
+
 # Monitor player health
 FAIL_COUNT=0
 MAX_FAILS=3
