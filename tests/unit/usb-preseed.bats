@@ -87,3 +87,64 @@ SCRIPT="$REPO_ROOT/kiosk/xibo-usb-preseed.sh"
 @test "xibo-usb-preseed.sh is invoked from kickstart with --trust" {
     grep -qE 'xibo-usb-preseed\.sh.*--trust' "$REPO_ROOT/kickstart/xiboplayer-kiosk.ks"
 }
+
+# --- The certificate of the CMS -------------------------------------------
+# A copy of the script runs with a folder as the stick, stand-ins for the
+# tools that need root, and a stand-in for xibo-trust-certificate.sh.
+
+stick() { # SETUP_JSON
+    W="$BATS_TEST_TMPDIR"
+    mkdir -p "$W/bin" "$W/stick" "$W/etc" "$W/share"
+    printf '%s' "$1" > "$W/stick/setup.json"
+    echo "certificate" > "$W/stick/cms.crt"
+    printf '#!/bin/bash\necho "/dev/sdz1 usb vfat"\n' > "$W/bin/lsblk"
+    printf '#!/bin/bash\ncp -r "%s/." "${@: -1}"\n' "$W/stick" > "$W/bin/mount"
+    printf '#!/bin/bash\nrm -rf "${1:?}"/*\n' > "$W/bin/umount"
+    printf '#!/bin/bash\nexit 0\n' > "$W/bin/zenity"
+    printf '#!/bin/bash\ncat "$1" > "%s/installed"\nexit "${TRUST_EXIT:-0}"\n' "$W" > "$W/share/xibo-trust-certificate.sh"
+    sed "s#/etc/xiboplayer-preseed.env#$W/etc/preseed.env#g; s#install -d /etc#install -d $W/etc#" "$SCRIPT" > "$W/share/xibo-usb-preseed.sh"
+    chmod +x "$W"/bin/* "$W"/share/*
+    export PATH="$W/bin:$PATH"
+}
+
+@test "with --trust the certificate named in setup.json is installed" {
+    stick '{"cms_url":"https://cms.test","cms_certificate":"cms.crt"}'
+    run "$W/share/xibo-usb-preseed.sh" --trust
+    [ "$status" -eq 0 ]
+    [ "$(cat "$W/installed")" = "certificate" ]
+    grep -qx 'xibo.cms_url=https://cms.test' "$W/etc/preseed.env"
+}
+
+@test "without --trust the certificate is not installed, only explained" {
+    stick '{"cms_url":"https://cms.test","cms_certificate":"cms.crt"}'
+    run "$W/share/xibo-usb-preseed.sh"
+    [ "$status" -eq 0 ]
+    [ ! -e "$W/installed" ]
+    [[ "$output" == *"an administrator runs"* ]]
+}
+
+@test "a path or a hidden file is not accepted as certificate" {
+    for name in '../cms.crt' '/etc/passwd' '.cms.crt' 'a/b.crt' '$(id)'; do
+        stick "{\"cms_certificate\":\"$name\"}"
+        run "$W/share/xibo-usb-preseed.sh" --trust
+        [ "$status" -eq 0 ]
+        [ ! -e "$W/installed" ]
+        [[ "$output" == *"must be the name of a file"* ]]
+    done
+}
+
+@test "a refused certificate does not stop the installation" {
+    stick '{"cms_url":"https://cms.test","cms_certificate":"cms.crt"}'
+    export TRUST_EXIT=1
+    run "$W/share/xibo-usb-preseed.sh" --trust
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"was not installed"* ]]
+    grep -q 'cms_url' "$W/etc/preseed.env"
+}
+
+@test "without cms_certificate nothing is installed" {
+    stick '{"cms_url":"https://cms.test","cms_certificate":7}'
+    run "$W/share/xibo-usb-preseed.sh" --trust
+    [ "$status" -eq 0 ]
+    [ ! -e "$W/installed" ]
+}

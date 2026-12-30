@@ -80,12 +80,15 @@ def write_for_player(
 
 
 def checks_certificates(player: str, config_dir: Path) -> bool:
-    """False only when the player's settings turn the checks off (relaxSslCerts)."""
-    folder = "electron" if player == "Electron" else "chromium"
-    if player == "Arexibo":
+    """Whether the player will check the certificate of the CMS.
+
+    Only Chromium can be told not to (relaxSslCerts). Electron uses that
+    setting for media and streams, never for the CMS.
+    """
+    if player in ("Electron", "Arexibo"):
         return True
     try:
-        data = json.loads((config_dir / folder / "config.json").read_text())
+        data = json.loads((config_dir / "chromium" / "config.json").read_text())
     except (OSError, ValueError):
         return True
     return not (isinstance(data, dict) and data.get("relaxSslCerts") is True)
