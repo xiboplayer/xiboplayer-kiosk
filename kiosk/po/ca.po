@@ -246,8 +246,18 @@ msgstr[0] "{marked} de {count} fitxer marcat."
 msgstr[1] "{marked} de {count} fitxers marcats."
 
 #: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "{limit} at most can be shown."
+msgstr "Se'n poden mostrar {limit} com a màxim."
+
+#: xiboplayer_kiosk/assistant/pages.py
 msgid "Mark none"
 msgstr "No en marquis cap"
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "Mark the first {limit}"
+msgstr "Marca els {limit} primers"
 
 #: xiboplayer_kiosk/assistant/pages.py
 msgid "Mark all"
@@ -272,6 +282,11 @@ msgstr "Aquests fitxers es mostren juntament amb els que s'havien afegit abans."
 #: xiboplayer_kiosk/assistant/pages.py
 msgid "The present content stays, and these files alternate with it."
 msgstr "El contingut actual es queda, i aquests fitxers s'hi alternen."
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "There is no room: {limit} files at most can be shown."
+msgstr "No hi caben: es poden mostrar {limit} fitxers com a màxim."
 
 #: xiboplayer_kiosk/assistant/pages.py
 msgid "Replace it"
@@ -577,6 +592,15 @@ msgstr "No s'ha afegit res"
 #: xiboplayer_kiosk/assistant/texts.py
 msgid "None of the files could be used."
 msgstr "No s'ha pogut fer servir cap dels fitxers."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "These are too many files"
+msgstr "Són massa fitxers"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{limit} files at most can be shown. Choose fewer, or replace what was added before."
+msgstr "Es poden mostrar {limit} fitxers com a màxim. Trieu-ne menys o substituïu el que ja s'havia afegit."
 
 #: xiboplayer_kiosk/assistant/texts.py
 msgid "The CMS has no more room"

@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
-from .cms_client import Cancel, CmsClient, CmsError, DisplayState, Link, Media, Programme, Reply
+from .cms_client import MAX_ITEMS, Cancel, CmsClient, CmsError, DisplayState, Link, Media, Programme, Reply
 from .contract import ensures, requires
 from .stick import StickFile
 
@@ -158,6 +158,8 @@ class Sending:
         """Send what was not sent yet; nothing changes on the screen."""
         requires(self.files and self._offered.issuperset(self.files) and len({file.root for file in self.files}) == 1,
                  "only files that were chosen on this stick are sent")
+        if len(self.files) > MAX_ITEMS:
+            raise CmsError("too_many")
         with self._telling_of_retries():
             if not self._files_done:
                 self._send_files()
@@ -201,6 +203,8 @@ class Sending:
             mode = before.mode if before.items else mode
         for media in (self._sent[file] for file in self.files if file in self._sent):
             items[media.media_id] = seconds if media.kind == "image" else media.duration or seconds
+        if len(items) > MAX_ITEMS:
+            raise CmsError("too_many")
         if self.cancel.is_set():
             raise CmsError("cancelled")
         programme = self.session.publish(list(items.items()), mode, until)

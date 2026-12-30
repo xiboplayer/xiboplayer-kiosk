@@ -204,3 +204,32 @@ def test_remove_what_was_added(cms, person):
     person.presses("Remove")
     until(lambda: cms.programme is None)
     until(lambda: not person.button("Remove"))
+
+
+def test_no_more_files_than_a_programme_can_have(cms, disks, person):
+    for number in range(5, 53):
+        (disks.root / f"{number}.png").write_bytes(samples.png(100 + number, 50))
+    person.enters("2468")
+    until(lambda: person.reads("50 of 52 files are marked. 50 at most can be shown."))
+    assert person.button("Next").get_sensitive() and person.button("Mark none")
+    marks = [w for w in inside(person.page) if isinstance(w, Gtk.CheckButton)]
+    marks[-1].set_active(True)
+    assert person.reads("51 of 52") and not person.button("Next").get_sensitive()
+    person.presses("Mark none")
+    assert person.reads("0 of 52") and not person.button("Next").get_sensitive()
+    person.presses("Mark the first 50")
+    assert person.reads("50 of 52") and person.button("Next").get_sensitive()
+
+
+def test_adding_is_only_offered_when_there_is_room(cms, person):
+    items = [{"mediaId": number, "duration": 10} for number in range(1, 48)]
+    for number in range(1, 48):
+        cms.media[number] = {"mediaId": number, "name": f"{number}.png", "type": "image", "duration": 10, "size": 1,
+                             "md5": str(number)}
+    cms.programme = {"mode": "add", "until": None, "updatedAt": "", "items": items}
+    person.enters("2468")
+    person.presses("Next")
+    until(lambda: isinstance(person.page, pages.ChoicesPage))
+    replace, add = (w for w in inside(person.page) if isinstance(w, Gtk.CheckButton))
+    assert replace.is_sensitive() and not add.is_sensitive()
+    assert person.reads("There is no room: 50 files at most can be shown.")

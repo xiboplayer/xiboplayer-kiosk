@@ -465,7 +465,7 @@ class AssistantWindow(Adw.ApplicationWindow):
             self._stick_gone(self._go_on_with)
             return
         title, text = texts.about_error(code, self._address)
-        if not self._last_step.files_sent:
+        if not self._last_step.files_sent or code == "too_many":
             text = f"{text} {texts.unchanged()}"
         again = [(_("Try again"), self._run_sending)] if texts.tries_again(code) else []
         more = pages.refused_list(Result(None, None, tuple(self._sending.refused)), self._session.state.max_bytes)

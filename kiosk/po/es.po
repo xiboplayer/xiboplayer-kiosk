@@ -246,8 +246,18 @@ msgstr[0] "{marked} de {count} archivo marcado."
 msgstr[1] "{marked} de {count} archivos marcados."
 
 #: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "{limit} at most can be shown."
+msgstr "Se pueden mostrar {limit} como máximo."
+
+#: xiboplayer_kiosk/assistant/pages.py
 msgid "Mark none"
 msgstr "No marcar ninguno"
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "Mark the first {limit}"
+msgstr "Marcar los {limit} primeros"
 
 #: xiboplayer_kiosk/assistant/pages.py
 msgid "Mark all"
@@ -272,6 +282,11 @@ msgstr "Estos archivos se muestran junto con los que se habían añadido antes."
 #: xiboplayer_kiosk/assistant/pages.py
 msgid "The present content stays, and these files alternate with it."
 msgstr "El contenido actual se queda, y estos archivos se alternan con él."
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "There is no room: {limit} files at most can be shown."
+msgstr "No caben: se pueden mostrar {limit} archivos como máximo."
 
 #: xiboplayer_kiosk/assistant/pages.py
 msgid "Replace it"
@@ -577,6 +592,15 @@ msgstr "No se ha añadido nada"
 #: xiboplayer_kiosk/assistant/texts.py
 msgid "None of the files could be used."
 msgstr "No se ha podido usar ninguno de los archivos."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "These are too many files"
+msgstr "Son demasiados archivos"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{limit} files at most can be shown. Choose fewer, or replace what was added before."
+msgstr "Se pueden mostrar {limit} archivos como máximo. Elija menos o sustituya lo que ya se había añadido."
 
 #: xiboplayer_kiosk/assistant/texts.py
 msgid "The CMS has no more room"

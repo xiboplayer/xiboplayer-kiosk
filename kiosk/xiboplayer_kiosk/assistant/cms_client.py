@@ -25,6 +25,7 @@ from .player_config import PlayerConfig
 CONNECT_TIMEOUT = 10
 ANSWER_TIMEOUT = 90
 RETRY_DELAYS = (2, 5, 10)
+MAX_ITEMS = 50  # files in a programme
 MAX_MESSAGE = 1000
 MAX_SUGGESTIONS = 6
 _BLOCK = 64 * 1024

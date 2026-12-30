@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from ..i18n import _, ngettext
-from .cms_client import Programme
+from .cms_client import MAX_ITEMS, Programme
 from .filetypes import MAX_PIXELS, Problem
 from .stick import StickFile
 
@@ -110,6 +110,9 @@ def about_error(code: str, address: str) -> tuple[str, str]:
         return _("The USB stick was removed"), _("Plug it in again to go on.")
     if code == "nothing_left":
         return _("Nothing was added"), _("None of the files could be used.")
+    if code == "too_many":
+        return _("These are too many files"), _("{limit} files at most can be shown. Choose fewer, "
+                                                 "or replace what was added before.").format(limit=MAX_ITEMS)
     if code == "library_full":
         return _("The CMS has no more room"), _("Ask the person who runs the CMS to make room.")
     if code == "cannot_undo":
@@ -154,4 +157,5 @@ def about_programme(programme: Programme, now: datetime) -> str:
 
 def tries_again(code: str) -> bool:
     """True when the same thing can work a moment later."""
-    return code not in ("unsupported", "no_cms", "nothing_left", "cannot_undo", "assistant_unavailable", "stopped")
+    return code not in ("unsupported", "no_cms", "nothing_left", "too_many", "cannot_undo", "assistant_unavailable",
+                        "stopped")

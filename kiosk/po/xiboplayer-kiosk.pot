@@ -252,7 +252,17 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "{limit} at most can be shown."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
 msgid "Mark none"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "Mark the first {limit}"
 msgstr ""
 
 #: xiboplayer_kiosk/assistant/pages.py
@@ -277,6 +287,11 @@ msgstr ""
 
 #: xiboplayer_kiosk/assistant/pages.py
 msgid "The present content stays, and these files alternate with it."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "There is no room: {limit} files at most can be shown."
 msgstr ""
 
 #: xiboplayer_kiosk/assistant/pages.py
@@ -582,6 +597,15 @@ msgstr ""
 
 #: xiboplayer_kiosk/assistant/texts.py
 msgid "None of the files could be used."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "These are too many files"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{limit} files at most can be shown. Choose fewer, or replace what was added before."
 msgstr ""
 
 #: xiboplayer_kiosk/assistant/texts.py

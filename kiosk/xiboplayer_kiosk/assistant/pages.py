@@ -15,7 +15,7 @@ from gi.repository import Adw, Gdk, GLib, Gtk, Pango  # noqa: E402
 from ..i18n import _, ngettext
 from . import qr, texts
 from .checks import Line, State
-from .cms_client import MAX_MESSAGE, DisplayState, Programme, is_pin
+from .cms_client import MAX_ITEMS, MAX_MESSAGE, DisplayState, Programme, is_pin
 from .flow import DEFAULT_SECONDS, Result, Step, last_days
 from .stick import Found, StickFile
 from .thumbnails import Thumbnail
@@ -358,7 +358,7 @@ class FilesPage(Page):
         self._all = _button("", self._mark_all)
         super().__init__(_("Content found"), room, buttons=[self._all, self._next])
         self.body.set_valign(Gtk.Align.START)
-        self._checks: list[tuple[StickFile, Gtk.CheckButton]] = []
+        self._checks: list[tuple[StickFile, Gtk.CheckButton]] = []  # the first ones are marked, as many as fit
         self._pictures: dict[StickFile, Gtk.Box] = {}
         usable = [file for file in found.files if not file.problem or file.problem.can_choose]
         unusable = [file for file in found.files if file.problem and not file.problem.can_choose]
@@ -367,7 +367,7 @@ class FilesPage(Page):
         group = Adw.PreferencesGroup()
         for file in usable:
             row = self._file_row(file, texts.about_file(file, max_bytes, screen))
-            check = Gtk.CheckButton(active=True, focusable=False, valign=Gtk.Align.CENTER)
+            check = Gtk.CheckButton(active=len(self._checks) < MAX_ITEMS, focusable=False, valign=Gtk.Align.CENTER)
             check.connect("toggled", lambda _c: self._recount())
             row.add_prefix(check)
             row.set_activatable_widget(check)
@@ -414,17 +414,21 @@ class FilesPage(Page):
         return [file for file, check in self._checks if check.get_active()]
 
     def _mark_all(self) -> None:
-        mark = len(self.chosen()) < len(self._checks)
-        for _file, check in self._checks:
-            check.set_active(mark)
+        mark = MAX_ITEMS if len(self.chosen()) < min(len(self._checks), MAX_ITEMS) else 0
+        for index, (_file, check) in enumerate(self._checks):
+            check.set_active(index < mark)
 
     def _recount(self) -> None:
         count, total = len(self.chosen()), len(self._checks)
-        self._count.set_label(ngettext("{marked} of {count} file is marked.", "{marked} of {count} files are marked.",
-                                       total).format(marked=count, count=total))
-        self._next.set_sensitive(count > 0)
-        self._talk.set_sensitive(count > 0)
-        self._all.set_label(_("Mark none") if count == total else _("Mark all"))
+        text = ngettext("{marked} of {count} file is marked.", "{marked} of {count} files are marked.",
+                        total).format(marked=count, count=total)
+        if total > MAX_ITEMS:
+            text += " " + _("{limit} at most can be shown.").format(limit=MAX_ITEMS)
+        self._count.set_label(text)
+        self._next.set_sensitive(0 < count <= MAX_ITEMS)
+        self._talk.set_sensitive(0 < count <= MAX_ITEMS)
+        self._all.set_label(_("Mark none") if count >= min(total, MAX_ITEMS) else
+                            _("Mark the first {limit}").format(limit=MAX_ITEMS) if total > MAX_ITEMS else _("Mark all"))
         self._all.set_visible(total > 1)
 
 
@@ -446,12 +450,16 @@ class ChoicesPage(Page):
         self._add = Gtk.CheckButton(group=self._replace, focusable=False, valign=Gtk.Align.CENTER)
         adding = _("These files are shown together with the ones added before.") if programme else \
             _("The present content stays, and these files alternate with it.")
+        fits = not programme or len(programme.items) + len(files) <= MAX_ITEMS
+        if not fits:
+            adding = _("There is no room: {limit} files at most can be shown.").format(limit=MAX_ITEMS)
         for check, title, text in (
                 (self._replace, _("Replace it"), _("Only these files are shown.")),
                 (self._add, _("Add to it"), adding)):
             row = _row(title, text)
             row.add_prefix(check)
             row.set_activatable_widget(check)
+            row.set_sensitive(fits or check is self._replace)
             group.add(row)
         self.body.append(group)
 

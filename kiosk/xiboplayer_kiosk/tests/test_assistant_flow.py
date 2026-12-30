@@ -155,6 +155,29 @@ def test_the_same_picture_twice_is_shown_once(cms, ready, stick):
     assert len(names(cms)) == 4 and cms.programme["items"][0]["duration"] == 30
 
 
+def many(folder, count):
+    folder.mkdir()
+    for number in range(count):
+        (folder / f"{number:02}.png").write_bytes(samples.png(10 + number, 10))
+    return folder
+
+
+def test_more_files_than_a_programme_can_have_are_not_sent(cms, ready, tmp_path):
+    assert failure(send, ready, many(tmp_path / "MANY", 51)).code == "too_many"
+    assert not cms.media and cms.programme is None
+    send(ready, many(tmp_path / "FULL", 50))
+    assert len(names(cms)) == 50
+
+
+def test_what_is_added_has_to_fit(cms, ready, stick, tmp_path):
+    send(ready, many(tmp_path / "MANY", 47))
+    assert failure(send, ready, stick, "add").code == "too_many"
+    assert len(names(cms)) == 47
+    (stick / "film.mp4").unlink()
+    send(ready, stick, "add")
+    assert len(names(cms)) == 50
+
+
 def test_until(cms, ready, stick):
     until = datetime(2099, 1, 2, 23, 59, 59).astimezone()
     result = send(ready, stick, until=until)

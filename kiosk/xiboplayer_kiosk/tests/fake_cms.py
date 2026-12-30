@@ -159,7 +159,7 @@ class FakeCms:
     def do_put(self, _headers, body):
         data = json.loads(body)
         items = data.get("items")
-        if (data.get("mode") not in ("replace", "add") or not items
+        if (data.get("mode") not in ("replace", "add") or not items or len(items) > 50
                 or any(i["mediaId"] not in self.media or i["duration"] < 1 for i in items)):
             return 422, {"error": "invalid", "message": "Values"}, {}
         self.change({"mode": data["mode"], "until": data["until"],
