@@ -157,6 +157,11 @@ class CmsClient:
         self._token = ""
         self._display_id = 0
 
+    @property
+    def signed_in(self) -> bool:
+        """The CMS knows this display and has approved it."""
+        return bool(self._token)
+
     # -- the calls ------------------------------------------------------------
 
     def state(self) -> DisplayState:

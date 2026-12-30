@@ -86,10 +86,14 @@ def _key_from_storage(directory: Path, port: int) -> str:
     return _text(data, "hardwareKey") if isinstance(data, dict) else ""
 
 
+def default_config_dir() -> Path:
+    return Path.home() / ".config" / "xiboplayer"
+
+
 def load(config_dir: Path | None = None, data_home: Path | None = None) -> PlayerConfig:
     """Read the configuration of the player chosen for this computer."""
     home = Path.home()
-    config_dir = config_dir or home / ".config" / "xiboplayer"
+    config_dir = config_dir or default_config_dir()
     data_home = data_home or Path(os.environ.get("XDG_DATA_HOME") or home / ".local" / "share")
     player, service = player_status(config_dir)
 
