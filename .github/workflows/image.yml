@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    uses: xiboplayer/.github/.github/workflows/build-iso.yml@45a0e3d030c661bffc44280be3c3506f01b90553  # main
+    uses: xiboplayer/.github/.github/workflows/build-iso.yml@ddd40ff267ecd0b3197818d1dec5a5c665803839  # main
     with:
       package-name: xiboplayer-kiosk
       kickstart-file: 'kickstart/xiboplayer-kiosk.ks'
