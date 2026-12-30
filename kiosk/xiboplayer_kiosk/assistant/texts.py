@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from ..i18n import _, ngettext
-from .cms_client import CmsError, Programme
+from .cms_client import Programme
 from .filetypes import MAX_PIXELS, Problem
 from .stick import StickFile
 
@@ -114,6 +114,9 @@ def about_error(code: str, address: str) -> tuple[str, str]:
         return _("The CMS is busy"), _("Try again in a minute.")
     if code == "invalid":
         return _("The CMS did not accept the change"), _("Try again, or add the content at {address}.").format(address=address)
+    if code == "stopped":
+        return _("Something went wrong here"), _("The assistant stopped before it did something wrong. "
+                                                 "Close it and start again.")
     return _("The CMS has a problem"), _("{address} answers with an error. Try again later, "
                                          "or tell the person who runs the CMS.").format(address=address)
 
@@ -142,6 +145,6 @@ def about_programme(programme: Programme, now: datetime) -> str:
     return f"{files} · {until(programme.until, now)}"
 
 
-def tries_again(error: CmsError) -> bool:
+def tries_again(code: str) -> bool:
     """True when the same thing can work a moment later."""
-    return error.code not in ("unsupported", "no_cms", "nothing_left")
+    return code not in ("unsupported", "no_cms", "nothing_left", "stopped")

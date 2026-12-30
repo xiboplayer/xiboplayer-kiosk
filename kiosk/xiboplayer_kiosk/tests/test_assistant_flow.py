@@ -52,7 +52,7 @@ def names(cms):
 
 
 def send(session, root, mode="replace", seconds=10, until=None, **options):
-    return Sending(session, files_of(root), settle=0, **options).run(mode, seconds, until)
+    return Sending(session, files_of(root), files_of(root), settle=0, **options).run(mode, seconds, until)
 
 
 # -- PIN and lock -------------------------------------------------------------
@@ -88,7 +88,7 @@ def test_a_pin_changed_in_the_cms_meanwhile_closes_the_session(cms, session, sti
     session.open()
     session.unlock(PIN)
     cms.pin = "9999"
-    sending = Sending(session, files_of(stick), settle=0)
+    sending = Sending(session, files_of(stick), files_of(stick), settle=0)
     assert failure(sending.run, "replace", 10, None).code == "wrong_pin"
     assert not session.unlocked
     session.unlock("9999")
@@ -226,7 +226,7 @@ def test_nothing_changes_when_every_file_is_refused(cms, ready, stick):
     before = cms.programme
     cms.limits["maxBytes"] = 10
     cms.media.clear()
-    sending = Sending(ready, files_of(stick), settle=0)
+    sending = Sending(ready, files_of(stick), files_of(stick), settle=0)
     assert failure(sending.run, "replace", 10, None).code == "nothing_left"
     assert len(sending.refused) == 4 and cms.programme == before
 
@@ -242,7 +242,7 @@ def test_a_short_loss_of_the_connection_is_not_noticed(cms, ready, stick):
 
 def test_after_a_long_loss_try_again_sends_only_what_is_missing(cms, ready, stick):
     cms.failures["media"] = [None, None, "drop", "drop", "drop"]
-    sending = Sending(ready, files_of(stick), settle=0)
+    sending = Sending(ready, files_of(stick), files_of(stick), settle=0)
     assert failure(sending.run, "replace", 10, None).code == "offline"
     assert cms.programme is None and ready.unlocked
     cms.calls.clear()
@@ -254,7 +254,7 @@ def test_after_a_long_loss_try_again_sends_only_what_is_missing(cms, ready, stic
 def test_a_stick_pulled_out_changes_nothing(cms, ready, stick):
     files = files_of(stick)
     shutil.rmtree(stick)
-    sending = Sending(ready, files, settle=0)
+    sending = Sending(ready, files, files, settle=0)
     assert failure(sending.run, "replace", 10, None).code == "stick_gone"
     assert cms.programme is None
 
@@ -262,7 +262,7 @@ def test_a_stick_pulled_out_changes_nothing(cms, ready, stick):
 def test_after_the_files_are_sent_the_stick_is_not_needed_to_try_again(cms, ready, stick):
     cms.limits["extensions"] = ["png"]
     cms.failures["onsite"] = [None, "drop", "drop", "drop"]
-    sending = Sending(ready, files_of(stick), settle=0)
+    sending = Sending(ready, files_of(stick), files_of(stick), settle=0)
     assert failure(sending.run, "replace", 10, None).code == "offline"
     shutil.rmtree(stick)
     result = sending.run("replace", 10, None)
@@ -272,8 +272,8 @@ def test_after_the_files_are_sent_the_stick_is_not_needed_to_try_again(cms, read
 
 def test_choosing_other_files_does_not_send_the_same_ones_again(cms, ready, stick):
     files, sent = files_of(stick), {}
-    Sending(ready, files[:2], sent=sent, settle=0).run("replace", 10, None)
-    Sending(ready, files[1:3], sent=sent, settle=0).run("replace", 10, None)
+    Sending(ready, files[:2], files, sent=sent, settle=0).run("replace", 10, None)
+    Sending(ready, files[1:3], files, sent=sent, settle=0).run("replace", 10, None)
     assert cms.paths("POST").count("/displays/7/onsite/media") == 3
     assert names(cms) == ["2.png", "3.png"]
 
@@ -281,7 +281,7 @@ def test_choosing_other_files_does_not_send_the_same_ones_again(cms, ready, stic
 def test_one_file_that_cannot_be_read_is_left_out(cms, ready, stick):
     files = files_of(stick)
     (stick / "2.png").unlink()
-    result = Sending(ready, files, settle=0).run("replace", 10, None)
+    result = Sending(ready, files, files, settle=0).run("replace", 10, None)
     assert [(file.name, code) for file, code in result.refused] == [("2.png", "unreadable")]
     assert names(cms) == ["1.png", "3.png", "film.mp4"]
 
@@ -293,7 +293,7 @@ def test_cancel_leaves_the_screen_as_it_was(cms, ready, stick):
         if step.number == 3:
             cancel.set()
 
-    sending = Sending(ready, files_of(stick), settle=0, progress=progress, cancel=cancel)
+    sending = Sending(ready, files_of(stick), files_of(stick), settle=0, progress=progress, cancel=cancel)
     assert failure(sending.run, "replace", 10, None).code == "cancelled"
     assert cms.programme is None and len(cms.media) <= 3
 

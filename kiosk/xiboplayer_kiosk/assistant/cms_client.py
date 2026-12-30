@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from urllib.parse import urlsplit
 
+from .contract import requires
 from .player_config import PlayerConfig
 
 CONNECT_TIMEOUT = 10
@@ -156,6 +157,7 @@ class CmsClient:
         self._found = False
         self._token = ""
         self._display_id = 0
+        self.returned: Programme | None = None  # the last programme that the CMS told
 
     @property
     def signed_in(self) -> bool:
@@ -166,6 +168,7 @@ class CmsClient:
 
     def state(self) -> DisplayState:
         data = self._call("GET", "")
+        self.returned = self._parsed(_programme, data.get("programme"))
         try:
             display, limits = data.get("display") or {}, data.get("limits") or {}
             return DisplayState(
@@ -175,7 +178,7 @@ class CmsClient:
                 height=int(display.get("height") or 0),
                 max_bytes=int(limits.get("maxBytes") or 0),
                 extensions=tuple(str(e).lower().lstrip(".") for e in limits.get("extensions") or ()),
-                programme=_programme(data.get("programme")),
+                programme=self.returned,
             )
         except (AttributeError, KeyError, TypeError, ValueError):
             raise CmsError("bad_answer") from None
@@ -227,10 +230,12 @@ class CmsClient:
         programme = self._parsed(_programme, self._call("PUT", "", pin, json_body=body, cancel=cancel))
         if programme is None:
             raise CmsError("bad_answer")
+        self.returned = programme
         return programme
 
     def remove(self, pin: str) -> None:
         self._call("DELETE", "", pin)
+        self.returned = None
 
     def link(self, pin: str) -> Link:
         data = self._call("POST", "/link", pin)
@@ -327,6 +332,8 @@ class CmsClient:
     def _send(self, method: str, path: str, headers: dict, *, cancel: Cancel, json_body: dict | None = None,
               body: Callable | None = None, length: int = 0, content_type: str = "",
               moved: list[str] | None = None) -> dict:
+        requires(method == "GET" or path == "/auth" or is_pin(headers.get("X-Onsite-Pin", "")),
+                 "nothing is sent without a PIN")
         if cancel.is_set():
             raise CmsError("cancelled")
         if json_body is not None:

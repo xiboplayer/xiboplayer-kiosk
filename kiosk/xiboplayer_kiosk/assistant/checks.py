@@ -18,7 +18,11 @@ from ..i18n import _
 from ..services import status
 from . import player_config
 from .cms_client import CmsClient, CmsError, DisplayState
+from .contract import requires
 from .player_config import PlayerConfig, PlayerConfigError
+
+
+_LOOKS = {("nmcli", "-t", "-f"), ("nmcli", "networking", "connectivity"), ("systemctl", "--user", "is-active")}
 
 
 class State(enum.Enum):
@@ -39,6 +43,7 @@ class Line:
 
 def _run(command: list[str]) -> str | None:
     """What a command says, or None when it is not there."""
+    requires(tuple(command[:3]) in _LOOKS, "the player and the network are only looked at")
     try:
         return subprocess.run(command, capture_output=True, text=True, timeout=10, check=False,
                               env={**os.environ, "LC_ALL": "C"}).stdout.strip()

@@ -24,6 +24,7 @@ from ..i18n import _
 from . import pages, player_config, qr, stick, texts, thumbnails
 from .checks import Line, check, how_to_set_a_pin
 from .cms_client import Cancel, CmsClient, CmsError, DisplayState, Media
+from .contract import ContractViolation
 from .flow import Result, Sending, Session, Step
 from .player_config import PlayerConfigError
 from .stick import Found, StickFile
@@ -57,6 +58,7 @@ class AssistantWindow(Adw.ApplicationWindow):
         self._open_stick: Volume | None = None
         self._waiting_for_stick: Callable[[Volume], None] | None = None
         self._leave_stick = threading.Event()
+        self._offered: tuple[StickFile, ...] = ()  # the files on the list of the stick
         self._sent: dict[StickFile, Media] = {}
         self._sending: Sending | None = None
         self._choice: tuple[str, int, datetime | None] = ("replace", 10, None)
@@ -157,7 +159,7 @@ class AssistantWindow(Adw.ApplicationWindow):
         self._mounts.disks.stop()
         self._checker.stop()
         if self._session:
-            self._session.lock()
+            self._session.close()
 
         def give_back() -> None:
             self._mounts.close_all()
@@ -227,6 +229,8 @@ class AssistantWindow(Adw.ApplicationWindow):
 
     @staticmethod
     def _code(error: Exception) -> str:
+        if isinstance(error, ContractViolation):
+            return "stopped"
         return error.code if isinstance(error, CmsError | PlayerConfigError) else "server"
 
     def _on_pin(self, pin: str) -> None:
@@ -311,7 +315,7 @@ class AssistantWindow(Adw.ApplicationWindow):
     def _read_stick(self, volume: Volume) -> None:
         self._release_stick()
         self._waiting_for_stick = None
-        self._sent = {}
+        self._offered, self._sent = (), {}
         self._open_stick, self._leave_stick = volume, threading.Event()
         leave, state, wait = self._leave_stick, self._session.state, pages.WaitPage(_("Reading the USB stick…"), self.room)
         self._show(wait)
@@ -336,6 +340,7 @@ class AssistantWindow(Adw.ApplicationWindow):
                           "folder-symbolic", [(_("Use a phone"), self._show_phone), (_("Back"), self._go_home)],
                           instead=True)
             return
+        self._offered = tuple(found.files)
         page = pages.FilesPage(self.room, found, state.max_bytes, self.screen, self._on_files)
         self._show(page, instead=True)
         leave = self._leave_stick
@@ -370,7 +375,7 @@ class AssistantWindow(Adw.ApplicationWindow):
 
     def _send(self, files: list[StickFile], choice: tuple[str, int, datetime | None]) -> None:
         if not (self._sent and self._sending and self._sending.files == tuple(files)):
-            self._sending = Sending(self._session, files, sent=self._sent)
+            self._sending = Sending(self._session, files, self._offered, sent=self._sent)
         self._choice = choice
         self._run_sending()
 
@@ -431,7 +436,7 @@ class AssistantWindow(Adw.ApplicationWindow):
         title, text = texts.about_error(code, self._address)
         if not self._last_step.files_sent:
             text = f"{text} {texts.unchanged()}"
-        again = [(_("Try again"), self._run_sending)] if texts.tries_again(error) else []
+        again = [(_("Try again"), self._run_sending)] if texts.tries_again(code) else []
         more = pages.refused_list(Result(None, None, tuple(self._sending.refused)), self._session.state.max_bytes)
         self._message(title, text, "dialog-warning-symbolic", [*again, (_("Back"), self._go_home)], alone=True,
                       more=more if code == "nothing_left" else None)
@@ -485,9 +490,10 @@ class AssistantWindow(Adw.ApplicationWindow):
     def _on_not_changed(self, error: Exception, again: Callable[[], None]) -> None:
         if self._pin_again(error, again):
             return
-        title, text = texts.about_error(self._code(error), self._address)
-        self._message(title, text, "dialog-warning-symbolic", [(_("Try again"), again), (_("Back"), self._go_home)],
-                      alone=True)
+        code = self._code(error)
+        title, text = texts.about_error(code, self._address)
+        first = [(_("Try again"), again)] if texts.tries_again(code) else []
+        self._message(title, text, "dialog-warning-symbolic", [*first, (_("Back"), self._go_home)], alone=True)
 
     # -- phone and checks ----------------------------------------------------
 

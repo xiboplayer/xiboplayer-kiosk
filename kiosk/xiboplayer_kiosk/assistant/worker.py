@@ -13,10 +13,11 @@ import traceback
 from collections.abc import Callable
 
 from .cms_client import CmsError
+from .contract import ContractViolation
 from .player_config import PlayerConfigError
 from .udisks import StickError
 
-EXPECTED = (CmsError, PlayerConfigError, StickError, OSError)
+EXPECTED = (CmsError, ContractViolation, PlayerConfigError, StickError, OSError)  # the others are traced
 
 
 class Worker:

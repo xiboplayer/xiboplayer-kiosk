@@ -8,6 +8,7 @@ for the upload, because the stick can change in between.
 
 from __future__ import annotations
 
+import fcntl
 import itertools
 import os
 import re
@@ -19,6 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
 
+from .contract import ensures
 from .filetypes import FileInfo, Problem, inspect, looks_like_media, problem_of
 
 MAX_DEPTH = 4
@@ -73,6 +75,7 @@ def _open_file(name: str, folder: int) -> BinaryIO:
     try:
         if not stat.S_ISREG(os.fstat(descriptor).st_mode):
             raise OSError("not a regular file")
+        ensures(fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE == os.O_RDONLY, "the stick is only read")
         return os.fdopen(descriptor, "rb")
     except BaseException:
         os.close(descriptor)

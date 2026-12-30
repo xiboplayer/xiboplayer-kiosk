@@ -150,6 +150,10 @@ def test_a_cms_without_the_resolution(cms):
     assert lines(cms)["resolution"].state is State.GOOD
 
 
-def test_a_command_that_is_not_there():
-    assert checks._run(["/no/such/program"]) is None
-    assert checks._run(["sh", "-c", "echo $LC_ALL"]) == "C"
+def test_a_command_and_what_it_says(monkeypatch, tmp_path):
+    command = ["nmcli", "networking", "connectivity"]
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert checks._run(command) is None
+    (tmp_path / "nmcli").write_text("#!/bin/sh\necho $LC_ALL $*\n")
+    (tmp_path / "nmcli").chmod(0o755)
+    assert checks._run(command) == "C networking connectivity"
