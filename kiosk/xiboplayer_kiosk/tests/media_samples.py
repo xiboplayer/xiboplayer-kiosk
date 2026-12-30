@@ -6,7 +6,8 @@ import zlib
 
 def png(width, height):
     head = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
-    rows = zlib.compress(b"".join(b"\0" + bytes([y % 256]) * width for y in range(height)))
+    packer = zlib.compressobj(1)
+    rows = b"".join(packer.compress(b"\0" + bytes([y % 256]) * width) for y in range(height)) + packer.flush()
 
     def chunk(name, data):
         return struct.pack(">I", len(data)) + name + data + struct.pack(">I", zlib.crc32(name + data))
