@@ -77,3 +77,15 @@ def write_for_player(
         write_arexibo(data_dir, url, key, display_name)
     else:
         write_chromium(config_dir, url, key, display_name)
+
+
+def checks_certificates(player: str, config_dir: Path) -> bool:
+    """False only when the player's settings turn the checks off (relaxSslCerts)."""
+    folder = "electron" if player == "Electron" else "chromium"
+    if player == "Arexibo":
+        return True
+    try:
+        data = json.loads((config_dir / folder / "config.json").read_text())
+    except (OSError, ValueError):
+        return True
+    return not (isinstance(data, dict) and data.get("relaxSslCerts") is True)

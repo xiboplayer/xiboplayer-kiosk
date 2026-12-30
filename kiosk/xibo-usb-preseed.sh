@@ -17,6 +17,11 @@
 # stick + triggers the reconfigure path to silently re-register the
 # kiosk with an attacker-controlled CMS.
 #
+# Certificate of the CMS: when setup.json has "cms_certificate", the name of
+# a file at the root of the same stick, that file is handed to
+# xibo-trust-certificate.sh, only with --trust. Without --trust the script
+# tells how an administrator can do it.
+#
 # Precedence: this script sits between Layer 1 (xibo.config_url= JSON
 # fetch) and Layer 2 (per-field xibo.*= kernel params) in the preseed
 # architecture. Per-field kernel params ALWAYS win — they're applied
@@ -153,6 +158,20 @@ else
     echo "xibo-usb-preseed: jq failed on $FOUND_JSON — ignoring" >&2
 fi
 rm -f "$TMPOUT"
+
+# The certificate has to be read before the stick is unmounted. Only a plain
+# name is accepted: no folder, no leading dot.
+CERT_NAME=$(jq -r '.cms_certificate | strings' < "$FOUND_JSON" 2>/dev/null || true)
+if [ -n "$CERT_NAME" ]; then
+    if ! [[ "$CERT_NAME" =~ ^[A-Za-z0-9_-][A-Za-z0-9._-]*$ ]]; then
+        echo "xibo-usb-preseed: cms_certificate must be the name of a file at the root of the stick" >&2
+    elif [ "$TRUST" -eq 1 ]; then
+        "$(dirname "$0")/xibo-trust-certificate.sh" "$MNT/$CERT_NAME" \
+            || echo "xibo-usb-preseed: the certificate was not installed" >&2
+    else
+        echo "xibo-usb-preseed: to trust $CERT_NAME, an administrator runs xibo-trust-certificate.sh with it" >&2
+    fi
+fi
 
 umount "$MNT" 2>/dev/null || true
 rm -rf "$MNT"
