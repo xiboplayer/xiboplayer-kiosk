@@ -27,6 +27,8 @@ Requires:       libva
 Requires:       dconf
 Requires:       glib2
 Requires:       alternatives
+Requires:       ca-certificates
+Requires:       openssl
 Recommends:     xiboplayer-chromium
 Suggests:       xiboplayer-electron
 Recommends:     libva-intel-driver
@@ -116,6 +118,7 @@ install -Dm644 kiosk/xiboplayer-kiosk-logo.png %{buildroot}%{_datadir}/xiboplaye
 # Issue #73 — USB /setup.json auto-detect (kickstart %post --trust, and
 # zenity-confirmation from runtime reconfigure paths).
 install -Dm755 kiosk/xibo-usb-preseed.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-usb-preseed.sh
+install -Dm755 kiosk/xibo-trust-certificate.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-trust-certificate.sh
 
 # System config files — the kiosk RPM IS the kiosk definition, so the
 # system-level config that makes a kiosk stay on forever + suppresses the
@@ -178,6 +181,7 @@ install -Dm644 mkosi-extra/etc/chromium/policies/managed/xiboplayer-kiosk.json %
 %{_datadir}/xiboplayer-kiosk/xibo-reconfigure
 %{_datadir}/xiboplayer-kiosk/xibo-keyd-open-terminal.sh
 %{_datadir}/xiboplayer-kiosk/xibo-usb-preseed.sh
+%{_datadir}/xiboplayer-kiosk/xibo-trust-certificate.sh
 %{_datadir}/xiboplayer-kiosk/xiboplayer-kiosk-logo.png
 %{_sysconfdir}/keyd/xibo.conf
 %{_sysconfdir}/yum.repos.d/copr-keyd.repo

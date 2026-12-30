@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Certificate of the CMS.** `xibo-trust-certificate.sh` installs a private certificate in the system, from PEM or DER, and changes nothing when the system does not accept it. During the installation it takes the file named by `cms_certificate` in the `setup.json` of the USB stick.
+- The setup window tells when the certificate of the CMS will not be accepted by the player, and why.
+- The Python tests run on every pull request.
+
 ## 0.5.4 (2026-11-18)
 
 Packaging-only release. RPMs are now built for **Fedora 44 and 45**.

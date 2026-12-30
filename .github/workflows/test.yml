@@ -14,3 +14,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y bats jq zstd
       - name: Run bats unit tests
         run: bats tests/unit/
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - name: Install pytest + openssl
+        run: sudo apt-get update && sudo apt-get install -y python3-pytest openssl
+      - name: Run Python unit tests
+        run: python3 -m pytest -q xiboplayer_kiosk/tests
+        working-directory: kiosk
