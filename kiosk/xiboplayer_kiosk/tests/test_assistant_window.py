@@ -221,12 +221,18 @@ def test_no_more_files_than_a_programme_can_have(cms, disks, person):
     assert person.reads("50 of 52") and person.button("Next").get_sensitive()
 
 
-def test_adding_is_only_offered_when_there_is_room(cms, person):
-    items = [{"mediaId": number, "duration": 10} for number in range(1, 48)]
-    for number in range(1, 48):
-        cms.media[number] = {"mediaId": number, "name": f"{number}.png", "type": "image", "duration": 10, "size": 1,
-                             "md5": str(number)}
-    cms.programme = {"mode": "add", "until": None, "updatedAt": "", "items": items}
+@pytest.fixture
+def nearly_full(cms):
+    """The CMS has 47 files on the screen before the window asks for them."""
+    numbers = range(1, 48)
+    cms.media.update({number: {"mediaId": number, "name": f"{number}.png", "type": "image", "duration": 10, "size": 1,
+                               "md5": str(number)} for number in numbers})
+    cms.programme = {"mode": "add", "until": None, "updatedAt": "",
+                     "items": [{"mediaId": number, "duration": 10} for number in numbers]}
+
+
+@pytest.mark.usefixtures("nearly_full")
+def test_adding_is_only_offered_when_there_is_room(person):
     person.enters("2468")
     person.presses("Next")
     until(lambda: isinstance(person.page, pages.ChoicesPage))
