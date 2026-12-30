@@ -79,7 +79,7 @@ def _choice_row(title: str, choices: Sequence[str]) -> Adw.ComboRow:
 
 def _programme_row(programme: Programme) -> Adw.ActionRow:
     row = _row(texts.about_programme(programme, datetime.now().astimezone()),
-               ", ".join(item.name for item in programme.items))
+               ", ".join(item.name for item in programme.items), focusable=False)
     row.set_subtitle_lines(2)
     return row
 
