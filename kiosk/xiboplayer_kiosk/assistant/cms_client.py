@@ -24,6 +24,8 @@ from .player_config import PlayerConfig
 CONNECT_TIMEOUT = 10
 ANSWER_TIMEOUT = 90
 RETRY_DELAYS = (2, 5, 10)
+MAX_MESSAGE = 1000
+MAX_SUGGESTIONS = 6
 _BLOCK = 64 * 1024
 _MAX_ANSWER = 1024 * 1024
 
@@ -31,7 +33,7 @@ _BY_STATUS = {
     401: "token", 403: "denied", 404: "unsupported", 405: "unsupported", 409: "no_pin",
     413: "too_large", 415: "bad_type", 422: "invalid", 423: "locked", 429: "busy",
 }
-_BY_NAME = {"wrong_pin", "no_pin", "too_large", "bad_type", "locked"}
+_BY_NAME = {"wrong_pin", "no_pin", "too_large", "bad_type", "locked", "assistant_unavailable"}
 _AGAIN = {"offline", "server", "busy"}
 
 
@@ -41,7 +43,8 @@ class CmsError(Exception):
     Codes: ``offline``, ``tls``, ``redirected``, ``unsupported``, ``denied``,
     ``not_approved``, ``wrong_pin``, ``no_pin``, ``locked``, ``too_large``,
     ``bad_type``, ``invalid``, ``busy``, ``server``, ``bad_answer``,
-    ``unreadable`` (the file, not the CMS), ``cancelled``.
+    ``assistant_unavailable`` (only the chat), ``unreadable`` (the file, not
+    the CMS), ``cancelled``.
     """
 
     def __init__(self, code: str, retry_after: int = 0):
@@ -116,6 +119,24 @@ class Link:
     expires_at: datetime | None
 
 
+@dataclass(frozen=True)
+class Suggestion:
+    label: str
+    message: str
+
+
+@dataclass(frozen=True)
+class Reply:
+    """What the chat answers, and what is on the screen after it."""
+
+    conversation: str
+    text: str
+    action: str
+    programme: Programme | None
+    undo: bool
+    suggestions: tuple[Suggestion, ...]
+
+
 def is_pin(pin: str) -> bool:
     return 4 <= len(pin) <= 8 and pin.isascii() and pin.isdigit()
 
@@ -137,6 +158,15 @@ def _programme(data: dict | None) -> Programme | None:
         return None
     return Programme(str(data["mode"]), _moment(data.get("until")),
                      tuple(_media(item) for item in data.get("items") or ()))
+
+
+def _reply(data: dict) -> Reply:
+    if not isinstance(data["reply"], str):
+        raise ValueError("no text")
+    return Reply(str(data["conversation"]), data["reply"], str(data.get("action") or ""),
+                 _programme(data["programme"]), data.get("undo") is True,
+                 tuple(Suggestion(str(one["label"]), str(one["message"]))
+                       for one in (data.get("suggestions") or ())[:MAX_SUGGESTIONS]))
 
 
 def _whole(value: object) -> int:
@@ -236,6 +266,14 @@ class CmsClient:
     def remove(self, pin: str) -> None:
         self._call("DELETE", "", pin)
         self.returned = None
+
+    def chat(self, conversation: str | None, message: str, files: Sequence[int], pin: str,
+             cancel: Cancel | None = None) -> Reply:
+        """Not repeated after a lost connection, because it may have been done."""
+        body = {"conversation": conversation, "message": message[:MAX_MESSAGE], "files": list(files)}
+        reply = self._parsed(_reply, self._call("POST", "/chat", pin, json_body=body, repeat=False, cancel=cancel))
+        self.returned = reply.programme
+        return reply
 
     def link(self, pin: str) -> Link:
         data = self._call("POST", "/link", pin)

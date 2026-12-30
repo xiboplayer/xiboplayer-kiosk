@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 
-from .cms_client import Cancel, CmsClient, CmsError, DisplayState, Link, Media, Programme
+from .cms_client import Cancel, CmsClient, CmsError, DisplayState, Link, Media, Programme, Reply
 from .contract import ensures, requires
 from .stick import StickFile
 
@@ -113,6 +113,11 @@ class Session:
             self.publish([(item.media_id, item.duration) for item in before.items], before.mode, before.until)
         else:
             self.remove()
+
+    def say(self, conversation: str | None, message: str, files: Sequence[int], cancel: Cancel | None = None) -> Reply:
+        reply = self.with_pin(self.client.chat, conversation, message, files, cancel=cancel)
+        self._shows(reply.programme)
+        return reply
 
     def link(self) -> Link:
         return self.with_pin(self.client.link)

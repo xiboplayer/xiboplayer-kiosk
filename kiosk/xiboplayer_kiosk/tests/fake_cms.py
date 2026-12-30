@@ -46,6 +46,9 @@ class FakeCms:
         self.registered, self.has_onsite, self.has_api = True, True, True
         self.media: dict[int, dict] = {}
         self.programme: dict | None = None
+        self.former: dict | None = None
+        self.has_chat, self.chat_works = True, True
+        self.talks: list[dict] = []  # what was sent to the chat
         self.wrong, self.locked_until = 0, 0.0
         self.tokens: set[str] = set()
         self.calls: list[tuple[str, str]] = []  # (method, path below the API)
@@ -98,7 +101,7 @@ class FakeCms:
                 return 200, {"token": token, "expiresIn": 600, "displayId": None, "registered": False}, {}
             self.tokens.add(token)
             return 200, {"token": token, "expiresIn": 600, "displayId": 7}, {}
-        match = re.fullmatch(r"/displays/(\d+)/onsite(/pin|/media|/link)?", path)
+        match = re.fullmatch(r"/displays/(\d+)/onsite(/pin|/media|/link|/chat)?", path)
         if not match or not self.has_onsite:
             return 404, {"error": "not_found", "message": "Not found"}, {}
         if headers.get("Authorization", "").removeprefix("Bearer ") not in self.tokens or match[1] != "7":
@@ -166,6 +169,44 @@ class FakeCms:
 
     def do_link(self, _headers, _body):
         return 201, {"url": self.url + API + "/onsite#link-token", "expiresAt": "2026-12-30T10:30:00+01:00"}, {}
+
+    def do_chat(self, _headers, body):
+        """Understands very little, but answers in the form of the real one."""
+        data = json.loads(body)
+        self.talks.append(data)
+        if not self.has_chat:
+            return 404, {"error": "not_found", "message": "Not found"}, {}
+        if not self.chat_works:
+            return 503, {"error": "assistant_unavailable", "message": "No answer"}, {}
+        words = data["message"].lower()
+        before, action, suggestions = self.programme, "ask", []
+        if any(number not in self.media for number in data["files"]):
+            return 422, {"error": "invalid", "message": "Files"}, {}
+        if not words:
+            action, reply = "other", "Hello. Send me pictures or videos and tell me what you want."
+        elif "undo" in words:
+            action, reply = "undo", "Done. The screen shows what it had before."
+            self.programme = self.former
+        elif "remove" in words:
+            action, reply, self.programme = "remove", "Done. What was added here is not shown any more.", None
+        elif data["files"] or "seconds" in words and self.programme:
+            seconds = int((re.findall(r"\d+", words) or [10])[0])
+            numbers = data["files"] or [item["mediaId"] for item in self.programme["items"]]
+            items = [{"mediaId": number, "duration": seconds if self.media[number]["type"] == "image"
+                      else self.media[number]["duration"]} for number in numbers]
+            sunday = "2027-01-03T22:59:59Z" if "sunday" in words else None
+            action, reply = "show", (f"Done. The screen shows {len(items)} files, {seconds} seconds each, "
+                                     f"{'until Sunday 3 January' if sunday else 'until someone removes them'}.")
+            self.programme = {"mode": "replace", "until": sunday, "items": items}
+        else:
+            reply = "Do you want to remove what was added here, or to show it for a different time?"
+            suggestions = [{"label": "Remove it", "message": "Remove what is on"},
+                           {"label": "5 seconds each", "message": "5 seconds each"}]
+        if self.programme != before:
+            self.former = before
+        return 200, {"conversation": data["conversation"] or "talk-1", "language": "en", "reply": reply,
+                     "action": action, "programme": self.view(), "undo": self.programme != before,
+                     "suggestions": suggestions}, {}
 
     # -- the server -----------------------------------------------------------
 
