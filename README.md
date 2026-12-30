@@ -111,6 +111,44 @@ Boot from Fedora netinstall and add to kernel command line:
 inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk.ks
 ```
 
+## Certificate of the CMS
+
+The players only connect to a CMS whose certificate this computer trusts. A certificate from a public authority such as Let's Encrypt needs nothing. The setup window tells you when the certificate of the address you typed is not accepted, and why.
+
+**Your own certificate, at install time.** Put the certificate at the root of the USB stick, next to `setup.json`, and name it there:
+
+```json
+{
+  "cms_url": "https://cms.example.lan",
+  "cms_key": "your-key",
+  "cms_certificate": "authority.crt"
+}
+```
+
+**On an installed computer**, as an administrator:
+
+```bash
+sudo /usr/share/xiboplayer-kiosk/xibo-trust-certificate.sh authority.crt
+```
+
+Restart the player afterwards. PEM (one or more certificates) and DER files are accepted. If the system does not accept the certificate, nothing is changed.
+
+**To make your own certificates** for a CMS in a private network, create an authority once, then sign the certificate of the CMS with it:
+
+```bash
+# The authority: keep authority.key safe, never copy it to a screen
+openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=My screens" \
+  -addext keyUsage=critical,keyCertSign,cRLSign -keyout authority.key -out authority.crt
+
+# The certificate of the CMS, for the name in its address
+openssl req -newkey rsa:3072 -nodes -subj "/CN=cms.example.lan" -keyout cms.key -out cms.csr
+printf 'subjectAltName=DNS:cms.example.lan\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' > cms.ext
+openssl x509 -req -in cms.csr -CA authority.crt -CAkey authority.key -CAcreateserial \
+  -days 397 -extfile cms.ext -out cms.crt
+```
+
+The web server of the CMS uses `cms.crt` and `cms.key`; the screens get `authority.crt`.
+
 ## Files Installed
 
 | File | Location | Purpose |
@@ -123,6 +161,7 @@ inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kicks
 | `xibo-show-ip.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+I: show IP/CMS/status |
 | `xibo-show-cms.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+R: show CMS info, offer reconfigure |
 | `xibo-assistant` | `/usr/share/xiboplayer-kiosk/` | Ctrl+N or a USB stick: screen assistant |
+| `xibo-trust-certificate.sh` | `/usr/share/xiboplayer-kiosk/` | Install the certificate of the CMS (administrator) |
 | `keyd-xibo.conf` | `/etc/keyd/xibo.conf` | Keyboard shortcut definitions |
 | `dunstrc` | `/usr/share/xiboplayer-kiosk/` | Notification daemon configuration |
 | `gnome-kiosk-script` | `/etc/skel/.local/bin/` | Dispatcher installed for new users |

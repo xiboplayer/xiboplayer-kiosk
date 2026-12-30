@@ -18,6 +18,7 @@ BuildRequires:  gtk4
 BuildRequires:  libadwaita
 BuildRequires:  gdk-pixbuf2
 BuildRequires:  qrencode
+BuildRequires:  openssl
 
 Requires:       gnome-kiosk-script-session
 Requires:       dunst
@@ -46,6 +47,8 @@ Requires:       gobject-introspection
 Requires:       udisks2
 Requires:       polkit
 Requires:       qrencode
+Requires:       ca-certificates
+Requires:       openssl
 Recommends:     xiboplayer-chromium
 Suggests:       xiboplayer-electron
 Recommends:     libva-intel-driver
@@ -146,6 +149,7 @@ install -Dm644 kiosk/xiboplayer-kiosk-logo.png %{buildroot}%{_datadir}/xiboplaye
 # Issue #73 — USB /setup.json auto-detect (kickstart %post --trust, and
 # zenity-confirmation from runtime reconfigure paths).
 install -Dm755 kiosk/xibo-usb-preseed.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-usb-preseed.sh
+install -Dm755 kiosk/xibo-trust-certificate.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-trust-certificate.sh
 
 # System config files — the kiosk RPM IS the kiosk definition, so the
 # system-level config that makes a kiosk stay on forever + suppresses the
@@ -216,6 +220,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 %{_datadir}/xiboplayer-kiosk/xibo-reconfigure
 %{_datadir}/xiboplayer-kiosk/xibo-keyd-open-terminal.sh
 %{_datadir}/xiboplayer-kiosk/xibo-usb-preseed.sh
+%{_datadir}/xiboplayer-kiosk/xibo-trust-certificate.sh
 %{_datadir}/xiboplayer-kiosk/xiboplayer-kiosk-logo.png
 %{_sysconfdir}/keyd/xibo.conf
 %{_sysconfdir}/yum.repos.d/copr-keyd.repo

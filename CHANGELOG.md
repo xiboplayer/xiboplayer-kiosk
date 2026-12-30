@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-**Screen assistant** (#243): plug in a USB stick or press **Ctrl+N** to add photos, videos and PDFs at the screen itself. A window opens above the content, which keeps playing, and asks for the PIN of the screen. It adds the files to the programme or puts them in its place, until the day you choose, with undo. *Check this screen* goes through network, CMS, PIN, player and resolution and opens the panel that solves each point. Works with the keyboard alone, in landscape and portrait, in English, Catalan and Spanish. The session itself no longer mounts USB sticks; the assistant opens them, to read only. New packages needed: `udisks2`, `polkit`, `qrencode`.
+- **Screen assistant** (#243): plug in a USB stick or press **Ctrl+N** to add photos, videos and PDFs at the screen itself. A window opens above the content, which keeps playing, and asks for the PIN of the screen. It adds the files to the programme or puts them in its place, until the day you choose, with undo. *Check this screen* goes through network, CMS, PIN, player and resolution and opens the panel that solves each point. Works with the keyboard alone, in landscape and portrait, in English, Catalan and Spanish. The session itself no longer mounts USB sticks; the assistant opens them, to read only. New packages needed: `udisks2`, `polkit`, `qrencode`.
+- **Certificate of the CMS.** `xibo-trust-certificate.sh` installs a private certificate in the system, from PEM or DER, and changes nothing when the system does not accept it. During the installation it takes the file named by `cms_certificate` in the `setup.json` of the USB stick.
+- The setup window tells when the certificate of the CMS will not be accepted by the player, and why.
+- The Python tests run on every pull request.
 
 ## 0.5.4 (2026-11-18)
 

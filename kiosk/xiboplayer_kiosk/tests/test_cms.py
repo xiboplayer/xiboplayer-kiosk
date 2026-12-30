@@ -9,6 +9,8 @@ behaviour.
 
 import json
 
+import pytest
+
 from xiboplayer_kiosk.services import cms
 
 
@@ -83,3 +85,26 @@ def test_write_for_player_dispatches_arexibo(tmp_path):
 def test_write_for_player_unknown_falls_back_to_chromium(tmp_path):
     cms.write_for_player("Unknown", tmp_path, tmp_path, "https://cms/", "K", "D")
     assert (tmp_path / "chromium" / "config.json").exists()
+
+
+@pytest.mark.parametrize(
+    ("player", "settings", "expected"),
+    [
+        ("Chromium", '{"relaxSslCerts": true}', False),
+        ("Unknown", '{"relaxSslCerts": true}', False),
+        ("Chromium", '{"relaxSslCerts": false}', True),
+        ("Chromium", '{"relaxSslCerts": "true"}', True),
+        ("Chromium", "{}", True),
+        ("Chromium", "[]", True),
+        ("Chromium", "not json", True),
+        ("Chromium", None, True),
+        ("Electron", '{"relaxSslCerts": true}', True),
+        ("Arexibo", '{"relaxSslCerts": true}', True),
+    ],
+)
+def test_checks_certificates(tmp_path, player, settings, expected):
+    for folder in ("chromium", "electron"):
+        (tmp_path / folder).mkdir()
+        if settings is not None:
+            (tmp_path / folder / "config.json").write_text(settings)
+    assert cms.checks_certificates(player, tmp_path) is expected

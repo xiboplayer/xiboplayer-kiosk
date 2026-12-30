@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import threading
 from pathlib import Path
 
 import gi
@@ -26,6 +27,7 @@ from gi.repository import Adw, Gio, GLib  # noqa: E402
 
 from . import branding
 from .doas_runner import DoasRunner
+from .services import certificate as certificate_svc
 from .services import cms as cms_svc
 from .services import keyboard as kb_svc
 from .services import locale as locale_svc
@@ -276,7 +278,24 @@ class KioskApp(Adw.Application):
             notify.send(f"CMS configured: {url}")
         except Exception as e:  # noqa: BLE001
             ErrorDialog(subtitle="CMS", body=f"Failed to write CMS config:\n\n{e}").present(self._window)
+        else:
+            if cms_svc.checks_certificates(self.state.player, self.state.config_dir):
+                self._check_certificate(url)
         self._window.refresh_sidebar()
+
+    def _check_certificate(self, url: str) -> None:
+        """Warn when the player will refuse the server. The network waits in a thread."""
+
+        def show(text: str) -> bool:
+            ErrorDialog(subtitle="CMS", body=text).present(self._window)
+            return GLib.SOURCE_REMOVE
+
+        def work() -> None:
+            text = certificate_svc.message(certificate_svc.check(url))
+            if text:
+                GLib.idle_add(show, text)
+
+        threading.Thread(target=work, name="check-certificate", daemon=True).start()
 
     def _show_settings(self) -> None:
         s = self.state

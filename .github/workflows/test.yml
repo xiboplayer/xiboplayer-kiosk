@@ -15,7 +15,7 @@ jobs:
       - name: Run bats unit tests
         run: bats tests/unit/
 
-  pytest:
+  python:
     runs-on: ubuntu-latest
     container: fedora:45
     steps:
@@ -24,7 +24,7 @@ jobs:
           dnf install -y --setopt=install_weak_deps=False
           git python3-pytest python3-gobject gobject-introspection gtk4
           libadwaita gdk-pixbuf2
-          qrencode zbar dbus-daemon gettext xorg-x11-server-Xvfb
+          openssl qrencode zbar dbus-daemon gettext xorg-x11-server-Xvfb
       - uses: actions/checkout@v6.0.2
       - name: Run the Python tests
         working-directory: kiosk

@@ -68,6 +68,7 @@ done
 install -m755 kiosk/xibo-keyd-open-terminal.sh "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
 # Issue #73 — USB /setup.json auto-detect
 install -m755 kiosk/xibo-usb-preseed.sh "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
+install -m755 kiosk/xibo-trust-certificate.sh "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
 # Branding — xiboplayer logo (zenity dialog icon, grub bg, plymouth)
 install -m644 kiosk/xiboplayer-kiosk-logo.png "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
 
@@ -166,7 +167,7 @@ Description: Kiosk session scripts for Xibo digital signage players
  displays under GNOME Kiosk. Includes a first-boot registration wizard,
  session holder with health monitoring, dunst notification config, and
  a systemd user unit for the player process.
-Depends: gnome-kiosk, dunst, unclutter, zenity, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-gdkpixbuf-2.0, udisks2, polkitd, qrencode, dconf-cli, libglib2.0-bin, xiboplayer-electron | xiboplayer-chromium
+Depends: gnome-kiosk, dunst, unclutter, zenity, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-gdkpixbuf-2.0, udisks2, polkitd, qrencode, dconf-cli, libglib2.0-bin, ca-certificates, openssl, xiboplayer-electron | xiboplayer-chromium
 Recommends: keyd, ffmpeg, vlc, mpv,
  gstreamer1.0-plugins-base, gstreamer1.0-plugins-good,
  gstreamer1.0-plugins-ugly, gstreamer1.0-plugins-bad,
