@@ -54,6 +54,16 @@ install -m644 kiosk/xiboplayer_kiosk/services/*.py     "${DEB_DIR}/usr/share/xib
 install -m644 kiosk/xiboplayer_kiosk/dialogs/*.py      "${DEB_DIR}/usr/share/xiboplayer-kiosk/xiboplayer_kiosk/dialogs/"
 install -m755 kiosk/xibo-first-boot  "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
 install -m755 kiosk/xibo-reconfigure "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
+# The assistant to add content at the screen (Ctrl+N, or a USB stick), with its
+# translations (msgfmt is in the package gettext).
+install -m755 kiosk/xibo-assistant "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
+install -d "${DEB_DIR}/usr/share/xiboplayer-kiosk/xiboplayer_kiosk/assistant"
+install -m644 kiosk/xiboplayer_kiosk/assistant/*.py "${DEB_DIR}/usr/share/xiboplayer-kiosk/xiboplayer_kiosk/assistant/"
+for po in kiosk/po/*.po; do
+  dir="${DEB_DIR}/usr/share/locale/$(basename "$po" .po)/LC_MESSAGES"
+  install -d "$dir"
+  msgfmt --check --output-file="$dir/xiboplayer-kiosk.mo" "$po"
+done
 # keyd Ctrl+S terminal wrapper (picks ptyxis/kgx/gnome-terminal/xterm)
 install -m755 kiosk/xibo-keyd-open-terminal.sh "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
 # Issue #73 — USB /setup.json auto-detect
@@ -156,7 +166,7 @@ Description: Kiosk session scripts for Xibo digital signage players
  displays under GNOME Kiosk. Includes a first-boot registration wizard,
  session holder with health monitoring, dunst notification config, and
  a systemd user unit for the player process.
-Depends: gnome-kiosk, dunst, unclutter, zenity, python3-gi, dconf-cli, libglib2.0-bin, xiboplayer-electron | xiboplayer-chromium
+Depends: gnome-kiosk, dunst, unclutter, zenity, python3-gi, gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-gdkpixbuf-2.0, udisks2, polkitd, qrencode, dconf-cli, libglib2.0-bin, xiboplayer-electron | xiboplayer-chromium
 Recommends: keyd, ffmpeg, vlc, mpv,
  gstreamer1.0-plugins-base, gstreamer1.0-plugins-good,
  gstreamer1.0-plugins-ugly, gstreamer1.0-plugins-bad,

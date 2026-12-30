@@ -16,6 +16,7 @@ jobs:
     with:
       package-name: xiboplayer-kiosk
       deb-script: 'deb/build-deb.sh'
+      extra-build-deps: 'gettext'
       distro-matrix: '["ubuntu:24.04", "debian:trixie"]'
       arch-matrix: '["amd64", "arm64"]'
       gpg-sign: true
