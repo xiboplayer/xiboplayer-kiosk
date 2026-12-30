@@ -1,6 +1,7 @@
 """The words for errors, files and dates."""
 
 import inspect
+import locale
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -15,6 +16,15 @@ from xiboplayer_kiosk.assistant.stick import StickFile
 ZONE = timezone(timedelta(hours=1))
 NOW = datetime(2026, 12, 30, 15, 20, tzinfo=ZONE)
 SCREEN = (1920, 1080)
+
+
+@pytest.fixture(autouse=True)
+def english_dates():
+    """Whatever the language of the computer; GTK sets it for the whole process."""
+    before = locale.setlocale(locale.LC_TIME)
+    locale.setlocale(locale.LC_TIME, "C")
+    yield
+    locale.setlocale(locale.LC_TIME, before)
 
 
 def file(problem=None, **info):
