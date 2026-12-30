@@ -110,6 +110,27 @@ Boot from Fedora netinstall and add to kernel command line:
 inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk.ks
 ```
 
+For the kiosk that updates itself, use `xiboplayer-kiosk-atomic.ks` instead:
+
+```
+inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk-atomic.ks
+```
+
+Both erase one disk, the largest of the fastest kind (NVMe, then virtio, then SATA), and leave the other disks alone. The atomic kiosk has Chromium and Electron, not Arexibo, and has to be installed with a network cable. It downloads a new version during the day and restarts into it between 03:30 and 04:30.
+
+Options for the same line, all of them optional. What is missing is asked in the first window:
+
+| Option | Meaning |
+|---|---|
+| `xibo.cms_url=` `xibo.cms_key=` `xibo.display_name=` | the CMS, its key and the name of this screen |
+| `xibo.profile=` | `chromium` (default) or `electron`; the normal kiosk also has `arexibo` |
+| `xibo.timezone=` `xibo.locale=` | for example `Europe/Paris` and `ca_ES.UTF-8` |
+| `xibo.wifi_ssid=` `xibo.wifi_psk=` | the Wi-Fi for later, without spaces |
+| `xibo.ssh_pubkey=` | a public key that may enter as `xibo`, with `%20` for each space |
+| `xibo.config_url=` | the address of a `setup.json` with these options, without the `xibo.` |
+
+A `setup.json` at the root of a USB stick works too. The kernel line wins over the stick, and the stick over `xibo.config_url`.
+
 ## Certificate of the CMS
 
 The players only connect to a CMS whose certificate this computer trusts. A certificate from a public authority such as Let's Encrypt needs nothing. The setup window tells you when the certificate of the address you typed is not accepted, and why.
