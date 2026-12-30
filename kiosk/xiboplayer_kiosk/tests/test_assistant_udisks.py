@@ -193,8 +193,11 @@ def test_the_flags_are_read_from_the_system():
 
 
 class Disks:
-    def __init__(self, error=None):
-        self.calls, self.error = [], error
+    def __init__(self, error=None, plugged=()):
+        self.calls, self.error, self.plugged = [], error, plugged
+
+    def volumes(self):
+        return list(self.plugged)
 
     def mount(self, volume):
         if volume.mounted:
@@ -208,13 +211,14 @@ class Disks:
 
 
 def test_only_what_was_mounted_here_is_given_back():
-    disks = Disks()
-    mounts = udisks.Mounts(disks)
     ours = udisks.Volume("/ours", "/dev/sda1", "", "vfat")
     other = udisks.Volume("/other", "/dev/sdb1", "", "vfat", "/run/media/xibo/OTHER")
+    disks = Disks(plugged=[ours, other])
+    mounts = udisks.Mounts(disks)
     assert mounts.open(ours) == Path("/run/media/xibo/STICK")
     # Asked again, UDisks says that it is mounted: it is still ours.
-    assert mounts.open(udisks.Volume("/ours", "/dev/sda1", "", "vfat", "/run/media/xibo/STICK"))
+    disks.plugged = [udisks.Volume("/ours", "/dev/sda1", "", "vfat", "/run/media/xibo/STICK"), other]
+    assert mounts.open(ours) == Path("/run/media/xibo/STICK")
     assert mounts.open(other) == Path("/run/media/xibo/OTHER")
     mounts.close(other)
     mounts.close_all()
@@ -223,8 +227,19 @@ def test_only_what_was_mounted_here_is_given_back():
 
 
 def test_a_stick_that_was_pulled_out_is_no_error():
-    disks = Disks("failed")
+    ours = udisks.Volume("/ours", "/dev/sda1", "", "vfat")
+    disks = Disks("failed", plugged=[ours])
     mounts = udisks.Mounts(disks)
-    mounts.open(udisks.Volume("/ours", "/dev/sda1", "", "vfat"))
+    mounts.open(ours)
     mounts.close_all()
     assert disks.calls == ["/ours"]
+
+
+def test_where_a_stick_is_mounted_is_asked_again_each_time():
+    before = udisks.Volume("/stick", "/dev/sda1", "", "vfat", "/run/media/xibo/OLD")
+    disks = Disks(plugged=[udisks.Volume("/stick", "/dev/sda1", "", "vfat")])
+    assert udisks.Mounts(disks).open(before) == Path("/run/media/xibo/STICK")
+    disks.plugged = []
+    with pytest.raises(udisks.StickError) as raised:
+        udisks.Mounts(disks).open(before)
+    assert raised.value.code == "failed"

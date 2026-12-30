@@ -140,7 +140,11 @@ class Mounts:
         self._ours: dict[str, Volume] = {}
 
     def open(self, volume: Volume) -> Path:
-        path, by_us = self.disks.mount(volume)
+        # The list that it was chosen from can be older than the last mount.
+        now = next((other for other in self.disks.volumes() if other.path == volume.path), None)
+        if now is None:
+            raise StickError("failed")
+        path, by_us = self.disks.mount(now)
         if by_us:
             self._ours[volume.path] = volume
         return path
