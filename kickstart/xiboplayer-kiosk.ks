@@ -742,7 +742,7 @@ fi
 # change _validate_nm_string there, mirror the change here.
 _validate_nm_string() {
     local label="$1" value="$2"
-    if printf '%s' "$value" | grep -qE $'[\x00-\x1f]'; then
+    if [[ $value == *[[:cntrl:]]* ]]; then
         echo "$label contains control characters — rejected" >&2
         return 2
     fi
