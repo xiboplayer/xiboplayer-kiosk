@@ -130,3 +130,28 @@ class UDisks:
     def stop(self) -> None:
         while self._signals:
             self._connection().signal_unsubscribe(self._signals.pop())
+
+
+class Mounts:
+    """Opens sticks and remembers which ones to give back afterwards."""
+
+    def __init__(self, disks: UDisks):
+        self.disks = disks
+        self._ours: dict[str, Volume] = {}
+
+    def open(self, volume: Volume) -> Path:
+        path, by_us = self.disks.mount(volume)
+        if by_us:
+            self._ours[volume.path] = volume
+        return path
+
+    def close(self, volume: Volume) -> None:
+        if self._ours.pop(volume.path, None):
+            try:
+                self.disks.unmount(volume)
+            except StickError:
+                pass  # it was pulled out, or it stays until it is; nothing was written
+
+    def close_all(self) -> None:
+        for volume in list(self._ours.values()):
+            self.close(volume)

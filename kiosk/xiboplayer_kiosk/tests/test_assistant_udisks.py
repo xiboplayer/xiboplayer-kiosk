@@ -190,3 +190,41 @@ def test_no_udisks_on_the_bus(address):
 def test_the_flags_are_read_from_the_system():
     assert udisks.is_safe("/") is False
     assert udisks.is_safe("/proc") is False
+
+
+class Disks:
+    def __init__(self, error=None):
+        self.calls, self.error = [], error
+
+    def mount(self, volume):
+        if volume.mounted:
+            return Path(volume.mounted), False
+        return Path("/run/media/xibo/STICK"), True
+
+    def unmount(self, volume):
+        self.calls.append(volume.path)
+        if self.error:
+            raise udisks.StickError(self.error)
+
+
+def test_only_what_was_mounted_here_is_given_back():
+    disks = Disks()
+    mounts = udisks.Mounts(disks)
+    ours = udisks.Volume("/ours", "/dev/sda1", "", "vfat")
+    other = udisks.Volume("/other", "/dev/sdb1", "", "vfat", "/run/media/xibo/OTHER")
+    assert mounts.open(ours) == Path("/run/media/xibo/STICK")
+    # Asked again, UDisks says that it is mounted: it is still ours.
+    assert mounts.open(udisks.Volume("/ours", "/dev/sda1", "", "vfat", "/run/media/xibo/STICK"))
+    assert mounts.open(other) == Path("/run/media/xibo/OTHER")
+    mounts.close(other)
+    mounts.close_all()
+    mounts.close(ours)
+    assert disks.calls == ["/ours"]
+
+
+def test_a_stick_that_was_pulled_out_is_no_error():
+    disks = Disks("failed")
+    mounts = udisks.Mounts(disks)
+    mounts.open(udisks.Volume("/ours", "/dev/sda1", "", "vfat"))
+    mounts.close_all()
+    assert disks.calls == ["/ours"]
