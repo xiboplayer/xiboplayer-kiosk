@@ -135,8 +135,9 @@ RUN systemctl preset-all && \
     systemctl enable gdm.service avahi-daemon.service keyd.service && \
     systemctl set-default graphical.target
 
-# Automatic updates via bootc
-RUN systemctl enable bootc-fetch-apply-updates.timer || true
+# Automatic updates via bootc: downloaded at any hour, restart only at night
+COPY atomic/extra/ /
+RUN systemctl enable bootc-fetch-apply-updates.timer xiboplayer-kiosk-prepare-update.timer
 
 # Final size cleanup
 RUN rm -rf /usr/share/man /usr/share/doc /usr/share/info /usr/share/gtk-doc \
