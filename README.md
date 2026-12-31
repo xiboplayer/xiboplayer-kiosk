@@ -89,14 +89,14 @@ sudo dnf install xiboplayer-kiosk
 
 # Install a player (pick one)
 sudo dnf install xiboplayer-chromium  # Chromium-based (recommended)
-sudo dnf install xiboplayer-chromium  # Chromium kiosk wrapper
+sudo dnf install xiboplayer-electron  # Electron-based
 sudo dnf install arexibo              # Rust-based native player
 ```
 
 ### Ubuntu/Debian (DEB)
 
 ```bash
-curl -fsSL https://dl.xiboplayer.org/deb/DEB-GPG-KEY-xiboplayer.asc | \
+curl -fsSL https://dl.xiboplayer.org/deb/DEB-GPG-KEY-xiboplayer | \
   sudo gpg --dearmor -o /usr/share/keyrings/xiboplayer.gpg
 echo "deb [signed-by=/usr/share/keyrings/xiboplayer.gpg] https://dl.xiboplayer.org/deb/ubuntu/24.04 ./" | \
   sudo tee /etc/apt/sources.list.d/xiboplayer.list
