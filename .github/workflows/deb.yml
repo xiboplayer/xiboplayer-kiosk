@@ -12,13 +12,16 @@ concurrency:
 
 jobs:
   deb:
-    uses: xiboplayer/.github/.github/workflows/build-deb.yml@610b4ef8766da85cc28614262d3d48f1d32acce9  # main
+    uses: xiboplayer/.github/.github/workflows/build-deb.yml@ddd40ff267ecd0b3197818d1dec5a5c665803839  # main
     with:
       package-name: xiboplayer-kiosk
       deb-script: 'deb/build-deb.sh'
       extra-build-deps: 'gettext'
       distro-matrix: '["ubuntu:24.04", "debian:trixie"]'
-      arch-matrix: '["amd64", "arm64"]'
+      # The package is Architecture: all, so one build serves every computer.
+      # Two builds make two files with the same name and different content,
+      # and the published one may not match its checksum in the index.
+      arch-matrix: '["amd64"]'
       gpg-sign: true
       # Same reasoning as rpm.yml: this workflow also runs on pushes to
       # main, and an unconditional publish overwrites the released DEBs

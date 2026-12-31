@@ -9,13 +9,13 @@ Turn any PC or Raspberry Pi into a digital signage kiosk. Download a ready-made 
 | Image | Arch | Size | Download | Use case |
 |-------|------|------|----------|----------|
 | **Kickstart (traditional installer)** | | | | |
-| Netinstall ISO | x86_64 | 1.1GB | [xiboplayer-kiosk-netinstall_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.4/xiboplayer-kiosk-netinstall_0.5.4_x86_64.iso) | Lightweight installer, downloads from Fedora mirrors. Always gets latest packages. |
-| Netinstall ISO | aarch64 | 1.1GB | [xiboplayer-kiosk-netinstall_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.4/xiboplayer-kiosk-netinstall_0.5.4_aarch64.iso) | Same for ARM64. Raspberry Pi 5 network install. |
+| Netinstall ISO | x86_64 | 1.1GB | [xiboplayer-kiosk-netinstall_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk-netinstall_0.5.5_x86_64.iso) | Lightweight installer, downloads from Fedora mirrors. Always gets latest packages. |
+| Netinstall ISO | aarch64 | 1.1GB | [xiboplayer-kiosk-netinstall_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk-netinstall_0.5.5_aarch64.iso) | Same for ARM64. Raspberry Pi 5 network install. |
 | **Disk images (ready to boot, no installer)** | | | | |
-| QCOW2 | x86_64 | 1.7GB | [xiboplayer-kiosk_x86_64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.4/xiboplayer-kiosk_0.5.4_x86_64.qcow2) | Virtual machines (QEMU/KVM, Proxmox, Gnome Boxes). Import and boot — no installation step. |
-| QCOW2 | aarch64 | ~1.7GB | [xiboplayer-kiosk_aarch64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.4/xiboplayer-kiosk_0.5.4_aarch64.qcow2) | ARM64 virtual machines. |
-| Raw disk | x86_64 | 1.1GB | [xiboplayer-kiosk_x86_64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.4/xiboplayer-kiosk_0.5.4_x86_64.raw.xz) | Write to SSD/eMMC: `xz -d *.raw.xz && dd if=*.raw of=/dev/sdX`. Industrial/embedded. |
-| Raw disk | aarch64 | ~1.1GB | [xiboplayer-kiosk_aarch64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.4/xiboplayer-kiosk_0.5.4_aarch64.raw.xz) | **Raspberry Pi 5 SD card**: `xz -d *.raw.xz && sudo dd if=*.raw of=/dev/mmcblkX bs=4M status=progress`. |
+| QCOW2 | x86_64 | 1.7GB | [xiboplayer-kiosk_x86_64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk_0.5.5_x86_64.qcow2) | Virtual machines (QEMU/KVM, Proxmox, Gnome Boxes). Import and boot — no installation step. |
+| QCOW2 | aarch64 | ~1.7GB | [xiboplayer-kiosk_aarch64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk_0.5.5_aarch64.qcow2) | ARM64 virtual machines. |
+| Raw disk | x86_64 | 1.1GB | [xiboplayer-kiosk_x86_64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk_0.5.5_x86_64.raw.xz) | Write to SSD/eMMC: `xz -d *.raw.xz && dd if=*.raw of=/dev/sdX`. Industrial/embedded. |
+| Raw disk | aarch64 | ~1.1GB | [xiboplayer-kiosk_aarch64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk_0.5.5_aarch64.raw.xz) | **Raspberry Pi 5 SD card**: `xz -d *.raw.xz && sudo dd if=*.raw of=/dev/mmcblkX bs=4M status=progress`. |
 | **Atomic (immutable OS, container-native updates)** | | | | |
 | Atomic ISO | x86_64 | ~3.1GB | [xiboplayer-kiosk-atomic_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261229/xiboplayer-kiosk-atomic_20261229_x86_64.iso) | Immutable Fedora bootc kiosk. `bootc upgrade` with instant rollback. Best for fleet deployments. |
 | Atomic ISO | aarch64 | ~2.9GB | [xiboplayer-kiosk-atomic_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261229/xiboplayer-kiosk-atomic_20261229_aarch64.iso) | Same for ARM64. RPi5 fleets, ARM kiosks. |
@@ -111,6 +111,27 @@ Boot from Fedora netinstall and add to kernel command line:
 inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk.ks
 ```
 
+For the kiosk that updates itself, use `xiboplayer-kiosk-atomic.ks` instead:
+
+```
+inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk-atomic.ks
+```
+
+Both erase one disk, the largest of the fastest kind (NVMe, then virtio, then SATA), and leave the other disks alone. The atomic kiosk has Chromium and Electron, not Arexibo, and has to be installed with a network cable. It downloads a new version during the day and restarts into it between 03:30 and 04:30.
+
+Options for the same line, all of them optional. What is missing is asked in the first window:
+
+| Option | Meaning |
+|---|---|
+| `xibo.cms_url=` `xibo.cms_key=` `xibo.display_name=` | the CMS, its key and the name of this screen |
+| `xibo.profile=` | `chromium` (default) or `electron`; the normal kiosk also has `arexibo` |
+| `xibo.timezone=` `xibo.locale=` | for example `Europe/Paris` and `ca_ES.UTF-8` |
+| `xibo.wifi_ssid=` `xibo.wifi_psk=` | the Wi-Fi for later, without spaces |
+| `xibo.ssh_pubkey=` | a public key that may enter as `xibo`, with `%20` for each space |
+| `xibo.config_url=` | the address of a `setup.json` with these options, without the `xibo.` |
+
+A `setup.json` at the root of a USB stick works too. The kernel line wins over the stick, and the stick over `xibo.config_url`.
+
 ## Certificate of the CMS
 
 The players only connect to a CMS whose certificate this computer trusts. A certificate from a public authority such as Let's Encrypt needs nothing. The setup window tells you when the certificate of the address you typed is not accepted, and why.
@@ -131,7 +152,7 @@ The players only connect to a CMS whose certificate this computer trusts. A cert
 sudo /usr/share/xiboplayer-kiosk/xibo-trust-certificate.sh authority.crt
 ```
 
-Restart the player afterwards. PEM (one or more certificates) and DER files are accepted. If the system does not accept the certificate, nothing is changed.
+Restart the computer afterwards: on Debian and Ubuntu the browser gets the certificate when the session starts. PEM (one or more certificates) and DER files are accepted. If the system does not accept the certificate, nothing is changed.
 
 **To make your own certificates** for a CMS in a private network, create an authority once, then sign the certificate of the CMS with it:
 
@@ -162,6 +183,7 @@ The web server of the CMS uses `cms.crt` and `cms.key`; the screens get `authori
 | `xibo-show-cms.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+R: show CMS info, offer reconfigure |
 | `xibo-assistant` | `/usr/share/xiboplayer-kiosk/` | Ctrl+N or a USB stick: screen assistant |
 | `xibo-trust-certificate.sh` | `/usr/share/xiboplayer-kiosk/` | Install the certificate of the CMS (administrator) |
+| `xibo-browser-certificates.sh` | `/usr/share/xiboplayer-kiosk/` | Debian, Ubuntu: give that certificate to the browser too (session start) |
 | `keyd-xibo.conf` | `/etc/keyd/xibo.conf` | Keyboard shortcut definitions |
 | `dunstrc` | `/usr/share/xiboplayer-kiosk/` | Notification daemon configuration |
 | `gnome-kiosk-script` | `/etc/skel/.local/bin/` | Dispatcher installed for new users |

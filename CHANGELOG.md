@@ -3,8 +3,17 @@
 ## Unreleased
 
 - **Screen assistant** (#243): plug in a USB stick or press **Ctrl+N** to add photos, videos and PDFs at the screen itself. A window opens above the content, which keeps playing, and asks for the PIN of the screen. It adds the files to the programme or puts them in its place, until the day you choose, with undo. *Check this screen* goes through network, CMS, PIN, player and resolution and opens the panel that solves each point. Works with the keyboard alone, in landscape and portrait, in English, Catalan and Spanish. The session itself no longer mounts USB sticks; the assistant opens them, to read only. New packages needed: `udisks2`, `polkit`, `qrencode`.
+
+## 0.5.5 (2026-12-30)
+
+- feat: give the browser the certificate of the CMS on Debian and Ubuntu
+- feat(setup): install and check the certificate of the CMS
+- fix(image): install the session, driver, firmware and Vulkan packages the kiosk needs
+- fix(mkosi): keep gdm in the disk images
+- fix(atomic): let the ISO builder find the Fedora 45 repositories
 - **Certificate of the CMS.** `xibo-trust-certificate.sh` installs a private certificate in the system, from PEM or DER, and changes nothing when the system does not accept it. During the installation it takes the file named by `cms_certificate` in the `setup.json` of the USB stick.
 - The setup window tells when the certificate of the CMS will not be accepted by the player, and why.
+- On Debian and Ubuntu the browser gets that certificate too, when the session starts.
 - The Python tests run on every pull request.
 
 ## 0.5.4 (2026-11-18)
@@ -61,7 +70,7 @@ Nothing in the repo reads `/etc/machine-id`. Display IDs are generated via `uuid
 
 ## 0.4.28 (2026-04-11)
 
-**bats test suite + shellcheck CI** ([#74](https://github.com/xibo-players/xiboplayer-kiosk/issues/74)).
+**bats test suite + shellcheck CI** ([#74](https://github.com/xiboplayer/xiboplayer-kiosk/issues/74)).
 
 New `tests/` directory and two GH Actions workflows. Locks in the security invariants earned across #67-#73 so a future maintainer can't silently undo them.
 
@@ -104,7 +113,7 @@ Also fixed in this PR (surfaced by the new test_):
 
 ## 0.4.27 (2026-04-11)
 
-**USB auto-detect `/setup.json`** ([#73](https://github.com/xibo-players/xiboplayer-kiosk/issues/73)).
+**USB auto-detect `/setup.json`** ([#73](https://github.com/xiboplayer/xiboplayer-kiosk/issues/73)).
 
 Enables 0x0's two-USB MSP deploy pattern (horizon2026 #396): USB1 is the install ISO, USB2 holds per-customer config. New `kiosk/xibo-usb-preseed.sh` scans USB-transport block devices for `/setup.json` at the root of the first filesystem, validates via jq allowlist, merges into `/etc/xiboplayer-preseed.env`.
 
@@ -165,7 +174,7 @@ All fields optional. Keys map 1:1 to the `xibo.*=` kernel param namespace (drop 
 
 ## 0.4.26 (2026-04-11)
 
-**Pre-anaconda whiptail Wi-Fi TUI for netinstall / iPXE WiFi-only machines** ([#72](https://github.com/xibo-players/xiboplayer-kiosk/issues/72)).
+**Pre-anaconda whiptail Wi-Fi TUI for netinstall / iPXE WiFi-only machines** ([#72](https://github.com/xiboplayer/xiboplayer-kiosk/issues/72)).
 
 Closes the "user boots netinstall ISO on a WiFi-only machine and hits anaconda's complex GTK dialog" gap that 0x0 flagged in horizon2026-2. A new `%pre --erroronfail` block at the top of `kickstart/xiboplayer-kiosk.ks` runs BEFORE anaconda's network phase with a simple whiptail picker.
 
@@ -214,7 +223,7 @@ A new elif branch in the existing `%post` wifi block detects `/tmp/xibo-wifi-pre
 
 ## 0.4.25 (2026-04-11)
 
-**Drop arexibo from the default image + remove Python wizard + drop GTK deps** ([#71](https://github.com/xibo-players/xiboplayer-kiosk/issues/71)).
+**Drop arexibo from the default image + remove Python wizard + drop GTK deps** ([#71](https://github.com/xiboplayer/xiboplayer-kiosk/issues/71)).
 
 Consolidated spring cleaning of three overlapping removals that all fell out of the Singularity 6 plan's Item E + deferred items from #67:
 
@@ -251,7 +260,7 @@ Arexibo is NOT deprecated — it's an opt-in profile for users who want the Rust
 
 ## 0.4.24 (2026-04-11)
 
-**Zenity first-boot menu for XPC/XPE on x86_64** ([#67](https://github.com/xibo-players/xiboplayer-kiosk/issues/67)).
+**Zenity first-boot menu for XPC/XPE on x86_64** ([#67](https://github.com/xiboplayer/xiboplayer-kiosk/issues/67)).
 
 0x0's direct ask in horizon2026-2 #1 ("Could you maybe try to patch zenity main menu for XPC/XPE on ISO x86_64 so we can finish concept"). A zenity main menu that runs inside the kiosk session, BEFORE the player starts, with Wi-Fi / Timezone / CMS / Debug / Done rows and a live status column.
 
@@ -295,7 +304,7 @@ All four items ship in a follow-up PR or as part of #71 when arexibo removal tri
 
 ## 0.4.23 (2026-04-11)
 
-**Support bundle collector** ([#70](https://github.com/xibo-players/xiboplayer-kiosk/issues/70)).
+**Support bundle collector** ([#70](https://github.com/xiboplayer/xiboplayer-kiosk/issues/70)).
 
 New `/usr/bin/xibo-debug-dump` command writes a zstd-compressed tarball of kiosk diagnostic state to `$HOME/Downloads/xibo-debug-<hostname>-<timestamp>.tar.zst`. MSP technicians can collect it locally via Ctrl+D, from an SSH session by typing `xibo-debug-dump`, or from the zenity reconfigure menu (#67 will add the menu row).
 
@@ -342,7 +351,7 @@ An inline `_redact()` helper pipes content through 5 `sed` patterns covering `xi
 
 ## 0.4.22 (2026-04-11)
 
-**iPXE / kernel preseed infrastructure + best-available-disk autodetect** ([#68](https://github.com/xibo-players/xiboplayer-kiosk/issues/68)).
+**iPXE / kernel preseed infrastructure + best-available-disk autodetect** ([#68](https://github.com/xiboplayer/xiboplayer-kiosk/issues/68)).
 
 Foundation layer for unattended and partially-attended kiosk deployment. Establishes `/etc/xiboplayer-preseed.env` as the single source of truth for preseeded values, consumed by the zenity first-boot menu (#67), the pre-anaconda whiptail TUI (#72), and the USB auto-detect scanner (#73).
 
@@ -398,7 +407,7 @@ Replaces the previous "first non-removable ≥8 GB" walk with a ranked "largest 
 
 ## 0.4.21 (2026-04-11)
 
-**4-layer power management fix + correct GNOME donation popup suppression** ([#69](https://github.com/xibo-players/xiboplayer-kiosk/issues/69)).
+**4-layer power management fix + correct GNOME donation popup suppression** ([#69](https://github.com/xiboplayer/xiboplayer-kiosk/issues/69)).
 
 Fixes screen blanking observed on 0.4.19 (reported in Singularity 6 #370) and the GNOME donation popup still appearing despite the existing `show-donation-popup` gsetting (the correct key per 0x0's Singularity 4 #374 is `donation-reminder-enabled` on the `housekeeping` plugin).
 

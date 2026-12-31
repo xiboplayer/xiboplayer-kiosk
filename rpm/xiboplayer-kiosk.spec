@@ -1,5 +1,5 @@
 Name:           xiboplayer-kiosk
-Version:        0.5.4
+Version:        0.5.5
 Release:        1%{?dist}
 Summary:        Kiosk session scripts for Xibo digital signage players
 
@@ -150,6 +150,7 @@ install -Dm644 kiosk/xiboplayer-kiosk-logo.png %{buildroot}%{_datadir}/xiboplaye
 # zenity-confirmation from runtime reconfigure paths).
 install -Dm755 kiosk/xibo-usb-preseed.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-usb-preseed.sh
 install -Dm755 kiosk/xibo-trust-certificate.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-trust-certificate.sh
+install -Dm755 kiosk/xibo-browser-certificates.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-browser-certificates.sh
 
 # System config files — the kiosk RPM IS the kiosk definition, so the
 # system-level config that makes a kiosk stay on forever + suppresses the
@@ -221,6 +222,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 %{_datadir}/xiboplayer-kiosk/xibo-keyd-open-terminal.sh
 %{_datadir}/xiboplayer-kiosk/xibo-usb-preseed.sh
 %{_datadir}/xiboplayer-kiosk/xibo-trust-certificate.sh
+%{_datadir}/xiboplayer-kiosk/xibo-browser-certificates.sh
 %{_datadir}/xiboplayer-kiosk/xiboplayer-kiosk-logo.png
 %{_sysconfdir}/keyd/xibo.conf
 %{_sysconfdir}/yum.repos.d/copr-keyd.repo
@@ -244,6 +246,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 /usr/bin/dconf update &>/dev/null || :
 
 %changelog
+* Wed Dec 30 2026 Pau Aliagas <pau@xiboplayer.org> - 0.5.5-1
+- feat: give the browser the certificate of the CMS on Debian and Ubuntu
+- feat(setup): install and check the certificate of the CMS
+- fix(image): install the session, driver, firmware and Vulkan packages the kiosk needs
+- fix(mkosi): keep gdm in the disk images
+- fix(atomic): let the ISO builder find the Fedora 45 repositories
+
 * Wed Nov 18 2026 Pau Aliagas <linuxnow@gmail.com> - 0.5.4-1
 - RPMs built for Fedora 44 and 45
 * Fri Sep 05 2026 Pau Aliagas <pau@xiboplayer.org> - 0.5.3-1

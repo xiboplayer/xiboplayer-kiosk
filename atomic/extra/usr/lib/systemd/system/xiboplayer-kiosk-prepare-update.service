@@ -1,0 +1,9 @@
+[Unit]
+Description=Download the kiosk update without restarting
+Documentation=man:bootc-upgrade(8)
+ConditionPathExists=/run/ostree-booted
+
+[Service]
+Type=oneshot
+# Without --apply the update waits for the next restart
+ExecStart=/usr/bin/bootc upgrade --quiet
