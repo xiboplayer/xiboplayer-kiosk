@@ -12,9 +12,9 @@ Turn any PC or Raspberry Pi into a digital signage kiosk. Download a ready-made 
 | Netinstall ISO | x86_64 | 1.1GB | [xiboplayer-kiosk-netinstall_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.3/xiboplayer-kiosk-netinstall_0.6.3_x86_64.iso) | Lightweight installer, downloads from Fedora mirrors. Always gets latest packages. |
 | Netinstall ISO | aarch64 | 1.1GB | [xiboplayer-kiosk-netinstall_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.3/xiboplayer-kiosk-netinstall_0.6.3_aarch64.iso) | Same for ARM64. Raspberry Pi 5 network install. |
 | **Disk images (ready to boot, no installer)** | | | | |
-| QCOW2 | x86_64 | 1.7GB | [xiboplayer-kiosk_x86_64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.3/xiboplayer-kiosk_0.6.3_x86_64.qcow2) | Virtual machines (QEMU/KVM, Proxmox, Gnome Boxes). Import and boot — no installation step. |
+| QCOW2 | x86_64 | 1.7GB | [xiboplayer-kiosk_x86_64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.3/xiboplayer-kiosk_0.6.3_x86_64.qcow2) | Virtual machines (QEMU/KVM, Proxmox, Gnome Boxes). Import and boot — no installation step. The machine must use UEFI firmware, not BIOS. |
 | QCOW2 | aarch64 | ~1.7GB | [xiboplayer-kiosk_aarch64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.3/xiboplayer-kiosk_0.6.3_aarch64.qcow2) | ARM64 virtual machines. |
-| Raw disk | x86_64 | 1.1GB | [xiboplayer-kiosk_x86_64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.3/xiboplayer-kiosk_0.6.3_x86_64.raw.xz) | Write to SSD/eMMC: `xz -d *.raw.xz && dd if=*.raw of=/dev/sdX`. Industrial/embedded. |
+| Raw disk | x86_64 | 1.1GB | [xiboplayer-kiosk_x86_64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.3/xiboplayer-kiosk_0.6.3_x86_64.raw.xz) | Write to SSD/eMMC: `xz -d *.raw.xz && dd if=*.raw of=/dev/sdX`. Industrial/embedded. UEFI only. |
 | Raw disk | aarch64 | ~1.1GB | [xiboplayer-kiosk_aarch64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.3/xiboplayer-kiosk_0.6.3_aarch64.raw.xz) | **Raspberry Pi 5 SD card**: `xz -d *.raw.xz && sudo dd if=*.raw of=/dev/mmcblkX bs=4M status=progress`. |
 | **Atomic (immutable OS, container-native updates)** | | | | |
 | Atomic ISO | x86_64 | ~3.1GB | [xiboplayer-kiosk-atomic_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261231/xiboplayer-kiosk-atomic_20261231_x86_64.iso) | Immutable Fedora bootc kiosk. `bootc upgrade` with instant rollback. Best for fleet deployments. |
@@ -25,6 +25,8 @@ Turn any PC or Raspberry Pi into a digital signage kiosk. Download a ready-made 
 | iPXE UEFI | x86_64 | 1.1MB | [xiboplayer-ipxe-uefi-x86_64.img](https://dl.xiboplayer.org/ipxe/xiboplayer-ipxe-uefi-x86_64.img) | Modern UEFI PCs. Chainload from existing PXE or flash to USB. |
 | iPXE UEFI | aarch64 | 1.1MB | [xiboplayer-ipxe-uefi-aarch64.img](https://dl.xiboplayer.org/ipxe/xiboplayer-ipxe-uefi-aarch64.img) | RPi5 with UEFI firmware, ARM servers. |
 | iPXE script | any | 5KB | [boot.ipxe](https://dl.xiboplayer.org/ipxe/boot.ipxe) | Boot menu script. Auto-detects arch. `chain https://dl.xiboplayer.org/ipxe/boot.ipxe` |
+
+The disk images (QCOW2 and raw) start only on UEFI. In a virtual machine choose UEFI as the firmware: QEMU needs OVMF, Proxmox needs "OVMF (UEFI)" and an EFI disk. For an old PC that has only BIOS, use the netinstall ISO.
 
 ### Quick start
 
