@@ -7,6 +7,7 @@ XIBO_WINDOW_TESTS=1 xvfb-run -a python3 -m pytest …/test_assistant_window.py
 import os
 import threading
 import time
+from dataclasses import replace
 from functools import partial
 
 import pytest
@@ -51,12 +52,18 @@ class Disks:
         self.plugged = []
         self._changed()
 
-    def mount(self, _volume):
+    def mount(self, volume):
+        self._mounted(volume, str(self.root))
         return self.root, True
 
-    def unmount(self, _volume):
+    def unmount(self, volume):
         self.given_back = True
-        GLib.idle_add(lambda: self._changed())  # the system tells of the work itself too
+        self._mounted(volume, "")
+
+    def _mounted(self, volume, where):
+        """Listed with the folder where it is, and the system tells of the work itself too."""
+        self.plugged = [replace(v, mounted=where) if v.path == volume.path else v for v in self.plugged]
+        GLib.idle_add(lambda: self._changed())
 
     def watch(self, changed):
         self._changed = changed
@@ -309,6 +316,21 @@ def test_the_keyboard_stays_on_a_stick_when_another_one_comes(disks, person):
     assert person.focus.get_title() == "HOLIDAYS"
     person.tabs()
     assert person.focus.get_title() == "USB stick"
+
+
+def test_the_keyboard_comes_back_to_the_stick_that_was_opened(disks, person):
+    back_at_the_first_page(person, disks)
+    person.tabs(Gtk.DirectionType.TAB_BACKWARD)
+    person.focus.activate()
+    until(lambda: isinstance(person.page, pages.FilesPage))
+    person.sees_it()
+    looked = disks.looked
+    person.window.get_content().pop()
+    until(lambda: disks.looked > looked)
+    person.sees_it()
+    assert person.focus.get_title() == "HOLIDAYS"
+    person.tabs()
+    assert person.focus.get_title() == "Use a phone"
 
 
 def test_a_screen_without_a_pin_says_which_display_needs_one(cms, person):

@@ -306,7 +306,7 @@ class HomePage(Page):
         self._add = Adw.PreferencesGroup(title=_("Add content"))
         self._no_stick = _row(_("USB stick"), _("Plug in a stick with pictures, videos or PDFs."),
                               "drive-harddisk-usb-symbolic", focusable=False)
-        self._sticks: dict[Volume, Gtk.Widget] = {}
+        self._sticks: dict[tuple[str, str], Gtk.Widget] = {}
         self._rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
         self._rows.append(self._no_stick)
         self._phone = _opens(_row(_("Use a phone"), _("Send pictures and videos from a phone, with a QR code."),
@@ -326,17 +326,18 @@ class HomePage(Page):
     def show_sticks(self, volumes: Sequence[Volume]) -> None:
         """Only the rows of sticks that come or go change: Tab goes on from the others."""
         focus = self.get_root() and self.get_root().get_focus()
-        for volume in [volume for volume in self._sticks if volume not in volumes]:
-            row = self._sticks.pop(volume)
+        now = {(volume.path, volume.label): volume for volume in volumes}  # being mounted makes no other stick
+        for stick in [stick for stick in self._sticks if stick not in now]:
+            row = self._sticks.pop(stick)
             if focus and (focus is row or focus.is_ancestor(row)):
                 self._phone.grab_focus()  # the keyboard goes on from a row that is still there
             self._rows.remove(row)
-        for place, volume in enumerate(volumes):
-            if volume not in self._sticks:
-                self._sticks[volume] = _opens(
+        for place, (stick, volume) in enumerate(now.items()):
+            if stick not in self._sticks:
+                row = self._sticks[stick] = _opens(
                     _row(volume.label or _("USB stick"), _("USB stick with pictures, videos or PDFs"),
                          "drive-harddisk-usb-symbolic"), lambda volume=volume: self._on_stick(volume))
-                self._rows.insert(self._sticks[volume], place)
+                self._rows.insert(row, place)
         self._no_stick.set_visible(not volumes)
 
     def show_state(self, state: DisplayState) -> None:
