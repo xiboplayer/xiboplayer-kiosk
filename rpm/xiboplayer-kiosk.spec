@@ -1,5 +1,5 @@
 Name:           xiboplayer-kiosk
-Version:        0.6.3
+Version:        0.6.4
 Release:        1%{?dist}
 Summary:        Kiosk session scripts for Xibo digital signage players
 
@@ -254,6 +254,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 systemctl try-reload-or-restart sshd.service &>/dev/null || :
 
 %changelog
+* Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.4-1
+- feat: player 0.7.27
+- feat: remote login (SSH) with a key only: a password no longer opens it
+- fix: Ctrl+S opens a terminal on every kiosk
+- fix: Ctrl+T no longer covers the player with an empty tab
+- fix: the installer never chooses a disk connected by USB
+- fix: the installer tells on the screen why it stops
+
 * Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.3-1
 - fix(setup): start the player again after its settings changed
 - fix(setup): keep the stored key when the field is left empty

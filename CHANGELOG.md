@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.4 (2026-12-31)
+
+- feat: player 0.7.27
+- feat: remote login (SSH) with a key only: a password no longer opens it
+- fix: Ctrl+S opens a terminal on every kiosk
+- fix: Ctrl+T no longer covers the player with an empty tab
+- fix: the installer never chooses a disk connected by USB
+- fix: the installer tells on the screen why it stops
+
 ## 0.6.3 (2026-12-31)
 
 - **Changed settings reach the player** (#265): the settings window (**Ctrl+R**) starts the player again when it closes after a change. *Start player* used to close the window only, and the player went on with the old address and key until the computer was restarted.
