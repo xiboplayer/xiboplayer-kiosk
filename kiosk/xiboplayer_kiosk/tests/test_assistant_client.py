@@ -1,5 +1,6 @@
 """Tests for the calls to the CMS, against a small fake one."""
 
+import http.client
 import io
 import socket
 import threading
@@ -100,6 +101,37 @@ def test_a_pin_is_never_sent_twice_by_itself(cms):
 def test_what_is_not_a_pin_is_not_sent(cms, name):
     assert failure(client(cms).check_pin, name).code == "wrong_pin"
     assert cms.pins == []
+
+
+@pytest.fixture
+def no_way(monkeypatch):
+    """The next connections that do not come about: lost packets, a weak Wi-Fi."""
+    left, connect = [], http.client.HTTPConnection.connect
+
+    def try_to_connect(connection):
+        if left:
+            raise left.pop()
+        connect(connection)
+    monkeypatch.setattr(http.client.HTTPConnection, "connect", try_to_connect)
+    return left
+
+
+@pytest.mark.parametrize("call", ["check_pin", "chat"])
+def test_a_connection_that_did_not_come_about_is_tried_once_more(cms, no_way, call):
+    api, waits = client(cms), []
+    api.state()
+    api.on_retry = lambda: waits.append(True)
+    no_way.append(TimeoutError())
+    api.check_pin("2468") if call == "check_pin" else api.chat(None, "Hello", (), "2468")
+    assert cms.pins == ["2468"] and waits == [True]
+
+
+def test_without_a_network_the_pin_does_not_wait_for_long(cms, no_way):
+    api = client(cms)
+    api.state()
+    no_way += [TimeoutError()] * 5
+    assert failure(api.check_pin, "2468").code == "offline"
+    assert len(no_way) == 3 and cms.pins == []
 
 
 @pytest.mark.parametrize("trouble", [["drop"], ["drop", "drop"], [503], ["drop_after"], [429]])

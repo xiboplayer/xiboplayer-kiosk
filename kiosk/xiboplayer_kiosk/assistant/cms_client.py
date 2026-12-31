@@ -3,6 +3,7 @@
 Errors come as :class:`CmsError` with a short code; the window has a text for
 each one. Calls that can be repeated without harm are repeated when the
 connection is lost. Checking a PIN is not one of them: the CMS counts tries.
+It is only tried once more when there was no connection to send it over.
 """
 
 from __future__ import annotations
@@ -52,10 +53,11 @@ class CmsError(Exception):
     the CMS), ``cancelled``.
     """
 
-    def __init__(self, code: str, retry_after: int = 0):
+    def __init__(self, code: str, retry_after: int = 0, unsent: bool = False):
         super().__init__(code)
         self.code = code
         self.retry_after = retry_after
+        self.unsent = unsent  # there was no connection, so the CMS has not seen the call
 
 
 class Cancel:
@@ -306,7 +308,7 @@ class CmsClient:
         if pin is not None and not is_pin(pin):
             raise CmsError("wrong_pin")
         cancel = cancel or Cancel()
-        delays = list(self._retry_delays)
+        delays = list(self._retry_delays if repeat else self._retry_delays[:1])
         renewed = False
         while True:
             try:
@@ -324,7 +326,7 @@ class CmsClient:
                     if renewed:
                         raise CmsError("denied") from None
                     renewed = True
-                elif error.code in _AGAIN and repeat and delays:
+                elif error.code in _AGAIN and (repeat or error.unsent) and delays:
                     if self.on_retry:
                         self.on_retry()
                     if cancel.wait(max(delays.pop(0), min(error.retry_after, 30))):
@@ -391,9 +393,10 @@ class CmsClient:
             content = json.dumps(json_body).encode()
             content_type, length = "application/json", len(content)
             body = lambda send: send(content)  # noqa: E731
-        connection = self._connection()
+        connection, connected = self._connection(), False
         try:
             connection.connect()
+            connected = True
             connection.sock.settimeout(ANSWER_TIMEOUT)
             cancel.watch(connection.sock)
             connection.putrequest(method, self._prefix + path)
@@ -414,7 +417,7 @@ class CmsClient:
         except ssl.SSLCertVerificationError:
             raise CmsError("tls") from None
         except (OSError, http.client.HTTPException):
-            raise CmsError("offline") from None
+            raise CmsError("offline", unsent=not connected) from None
         finally:
             cancel.watch(None)
             connection.close()
