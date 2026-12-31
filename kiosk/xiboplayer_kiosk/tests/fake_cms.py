@@ -109,12 +109,14 @@ class FakeCms:
             return 404, {"error": "not_found", "message": "Not found"}, {}
         if headers.get("Authorization", "").removeprefix("Bearer ") not in self.tokens or match[1] != "7":
             return 401, {"error": "unauthorized", "message": "Token"}, {}
-        if method == "GET":
-            return 200, {"enabled": self.pin is not None, "display": self.display,
-                         "limits": self.limits, "programme": self.view(), "undo": self.can_undo()}, {}
+        if method == "GET" and not headers.get("X-Onsite-Pin"):
+            return 200, {"enabled": self.pin is not None}, {}  # without the PIN it tells nothing else
         refused = self.check_pin(headers.get("X-Onsite-Pin"))
         if refused:
             return refused
+        if method == "GET":
+            return 200, {"enabled": True, "display": self.display,
+                         "limits": self.limits, "programme": self.view(), "undo": self.can_undo()}, {}
         return getattr(self, "do_" + (match[2] or "/" + method.lower())[1:])(headers, body)
 
     def check_pin(self, pin):

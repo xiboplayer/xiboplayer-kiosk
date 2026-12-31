@@ -11,7 +11,7 @@ import os
 import re
 import subprocess
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from ..i18n import _
@@ -51,11 +51,14 @@ def _run(command: list[str]) -> str | None:
         return None
 
 
-def check(screen: tuple[int, int], *, run: Callable[[list[str]], str | None] = _run,
+def check(screen: tuple[int, int], seen: DisplayState | None = None, *, run: Callable[[list[str]], str | None] = _run,
           load: Callable[[], PlayerConfig] = player_config.load,
           connect: Callable[[PlayerConfig], CmsClient] = lambda config: CmsClient(config, retry_delays=(1,)),
           ) -> Iterator[Line]:
-    """The lines, one by one, because some need a moment."""
+    """The lines, one by one, because some need a moment.
+
+    ``seen`` is what the CMS told after the PIN; here it is asked without one.
+    """
     yield _network(run)
     problem, config, state, known = "", None, None, False
     try:
@@ -66,12 +69,14 @@ def check(screen: tuple[int, int], *, run: Callable[[list[str]], str | None] = _
         client = connect(config)
         try:
             state = client.state()
+            if seen:
+                state = replace(seen, enabled=state.enabled)
         except CmsError as error:
             problem = error.code
         known = client.signed_in
     yield _cms(problem, config, known)
     yield _approved(problem, config, state, known)
-    yield _pin(state)
+    yield _pin(state, config)
     yield _player(run, config)
     yield _resolution(screen, state)
 
@@ -144,13 +149,13 @@ def _approved(problem: str, config: PlayerConfig | None, state: DisplayState | N
     return Line("approved", State.LATER, title, _("Known when the CMS can be reached."))
 
 
-def _pin(state: DisplayState | None) -> Line:
+def _pin(state: DisplayState | None, config: PlayerConfig | None) -> Line:
     title = _("PIN")
     if state is None:
         return Line("pin", State.LATER, title, _("Known when the CMS can be reached."))
     if state.enabled:
         return Line("pin", State.GOOD, title, _("Set. Content can be added at the screen."))
-    return Line("pin", State.BAD, title, how_to_set_a_pin(state.display_name))
+    return Line("pin", State.BAD, title, how_to_set_a_pin(state.display_name or config.display_name))
 
 
 def how_to_set_a_pin(display_name: str) -> str:

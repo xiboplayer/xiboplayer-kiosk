@@ -65,6 +65,27 @@ def test_nothing_is_sent_before_the_pin(cms, session, stick):
     assert not cms.media and cms.pins == []
 
 
+def test_the_right_pin_tells_what_the_screen_can_show(cms, session):
+    assert session.open().extensions == ()
+    session.unlock(PIN)
+    assert "png" in session.state.extensions and session.state.max_bytes == 5_000_000
+    assert session.open() == session.state, "looking again tells no less"
+
+
+def test_the_pin_is_not_kept_when_the_state_stays_away(cms, session):
+    session.open()
+    cms.limits = {}
+    assert failure(session.unlock, PIN).code == "bad_answer"
+    assert not session.unlocked
+
+
+def test_undo_without_the_pin_says_so(cms, ready, stick):
+    result = send(ready, stick)
+    ready.lock()
+    assert failure(ready.undo, result).code == "wrong_pin"
+    assert cms.programme
+
+
 def test_a_wrong_pin_is_not_remembered(cms, session):
     session.open()
     assert failure(session.unlock, "1111").code == "wrong_pin"

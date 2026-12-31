@@ -18,7 +18,7 @@ def cms():
 
 
 def lines(cms, screen=(1920, 1080), devices=CABLE, connectivity="full", player="active", key="server-key",
-          name="Hall 2", address=None, config_error=None):
+          name="Hall 2", address=None, config_error=None, seen=None):
     asked = []
 
     def run(command):
@@ -32,7 +32,7 @@ def lines(cms, screen=(1920, 1080), devices=CABLE, connectivity="full", player="
             raise PlayerConfigError(config_error)
         return PlayerConfig("Electron", "xiboplayer-electron.service", address or cms.url, key, "pwa-1", name)
 
-    found = list(checks.check(screen, run=run, load=load, connect=lambda c: CmsClient(c, retry_delays=())))
+    found = list(checks.check(screen, seen, run=run, load=load, connect=lambda c: CmsClient(c, retry_delays=())))
     assert [line.key for line in found] == ["network", "cms", "approved", "pin", "player", "resolution"]
     assert all(line.title and line.text for line in found)
     assert all(line.panel in ("", "wifi", "cms", "timezone", "player", "displays") for line in found)
@@ -46,8 +46,23 @@ def states(found):
     return {key: line.state for key, line in found.items()}
 
 
-def test_everything_is_good(cms):
+def seen_by(cms):
+    """What the CMS told after the PIN."""
+    config = PlayerConfig("Electron", "xiboplayer-electron.service", cms.url, "server-key", "pwa-1")
+    state = CmsClient(config, retry_delays=()).state(cms.pin)
+    cms.pins.clear()
+    return state
+
+
+def test_everything_is_good_before_the_pin(cms):
     found = lines(cms)
+    assert set(states(found).values()) == {State.GOOD}
+    assert "1920 × 1080" in found["resolution"].text
+    assert cms.pins == [], "looking does not use up tries of the PIN"
+
+
+def test_everything_is_good(cms):
+    found = lines(cms, seen=seen_by(cms))
     assert set(states(found).values()) == {State.GOOD}
     assert not any(line.panel for line in found.values())
     assert "Stand 14" in found["approved"].text and "1920 × 1080" in found["resolution"].text
@@ -97,8 +112,11 @@ def test_not_approved(cms, name):
 
 
 def test_no_pin(cms):
+    seen = seen_by(cms)
     cms.pin = None
     found = lines(cms)
+    assert found["pin"].state is State.BAD and "Hall 2" in found["pin"].text
+    found = lines(cms, seen=seen)
     assert found["pin"].state is State.BAD and "Stand 14" in found["pin"].text
 
 
@@ -140,7 +158,7 @@ def test_the_player_does_not_run(cms, answer):
 @pytest.mark.parametrize("screen, state, panel", [
     ((1080, 1920), State.BAD, "displays"), ((3840, 2160), State.LOOK, "displays"), ((1920, 1080), State.GOOD, "")])
 def test_resolution(cms, screen, state, panel):
-    line = lines(cms, screen=screen)["resolution"]
+    line = lines(cms, screen=screen, seen=seen_by(cms))["resolution"]
     assert (line.state, line.panel) == (state, panel)
     assert f"{screen[0]} × {screen[1]}" in line.text
 

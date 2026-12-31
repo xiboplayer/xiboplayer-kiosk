@@ -24,7 +24,7 @@ from ..i18n import _
 from . import pages, player_config, qr, stick, texts, thumbnails
 from .chat import Chat
 from .checks import Line, check, how_to_set_a_pin
-from .cms_client import Cancel, CmsClient, CmsError, DisplayState, Media, Reply
+from .cms_client import Cancel, CmsClient, CmsError, Media, Reply
 from .contract import ContractViolation
 from .flow import Result, Sending, Session, Step
 from .player_config import PlayerConfig, PlayerConfigError
@@ -222,10 +222,12 @@ class AssistantWindow(Adw.ApplicationWindow):
     def _on_session(self, session: Session) -> None:
         self._session = session
         if not session.state.enabled:
-            self._no_pin(session.state)
+            self._no_pin()
 
-    def _no_pin(self, state: DisplayState | None) -> None:
-        self._message(_("Adding content here is closed"), how_to_set_a_pin(state.display_name if state else ""),
+    def _no_pin(self) -> None:
+        state = self._session.state if self._session else None
+        name = (state.display_name if state else "") or self._config.display_name
+        self._message(_("Adding content here is closed"), how_to_set_a_pin(name),
                       "changes-prevent-symbolic",
                       [(_("Try again"), self.start), (_("Check this screen"), self._show_checks)], alone=True)
 
@@ -266,7 +268,7 @@ class AssistantWindow(Adw.ApplicationWindow):
         elif code == "locked":
             page.lock(error.retry_after or DEFAULT_LOCK)
         elif code == "no_pin":
-            self._no_pin(self._session.state if self._session else None)
+            self._no_pin()
         else:
             self._on_no_session(error)
 
@@ -305,7 +307,8 @@ class AssistantWindow(Adw.ApplicationWindow):
 
     def _refresh_home(self) -> None:
         """What was added can change from a phone meanwhile."""
-        self._cms.do(self._session.open, lambda state: self._home and self._home.show_state(state))
+        self._cms.do(self._session.open, lambda state: self._home and self._home.show_state(state),
+                     lambda error: self._pin_again(error, self._go_home))
 
     def _look_for_sticks(self) -> None:
         self._disk.do(self._mounts.disks.volumes, self._on_sticks)
@@ -617,9 +620,10 @@ class AssistantWindow(Adw.ApplicationWindow):
 
         def run() -> None:
             page.start()
+            seen = self._session.state if self._session and self._session.unlocked else None
 
             def work() -> None:
-                for line in self._checks(self.screen):
+                for line in self._checks(self.screen, seen):
                     self._checker.tell(show, line)
 
             def show(line: Line) -> None:
