@@ -926,6 +926,11 @@ done
 if [ -z "$DISK" ]; then
     echo "ERROR: No suitable install disk found" >&2
     echo "ERROR: No suitable install disk found" >> "$LOG"
+    # The output of this script goes to a file, the one of the installer to the screen
+    printf '\n%s\n%s\n\n' \
+        "This computer has no disk to install on; disks by USB do not count." \
+        "Nothing was erased. The disks seen are in $LOG" \
+        > "/proc/$PPID/fd/1" 2>/dev/null || true
     # Without /tmp/disk-config the installation stops, and nothing is erased
     exit 1
 fi

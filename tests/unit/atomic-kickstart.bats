@@ -147,6 +147,16 @@ choose_disk() {
     [ ! -e "$R/tmp/disk-config" ]
 }
 
+@test "the reason why the installation stops is told on the screen" {
+    usb_block sda 2000000000000
+    choose_disk
+    sed -i "s#$R/proc/#/proc/#" "$R/pre.sh"     # the real one: it is about the calling program
+    # The installer keeps the output of the script in a file
+    run bash -c 'bash "$1" > /dev/null 2>&1; exit $?' - "$R/pre.sh"
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"no disk to install on"*"disks by USB do not count"* ]]
+}
+
 @test "both kickstarts choose the disk in the same way" {
     diff <(disk_script "$REPO_ROOT/kickstart/xiboplayer-kiosk.ks") <(disk_script "$KS")
 }
