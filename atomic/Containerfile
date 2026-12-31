@@ -79,9 +79,14 @@ RUN dnf install -y \
        -exec rm -rf {} + 2>/dev/null || true
 
 # Kiosk utilities
+# udisks2, polkit, qrencode: the assistant to add content at the screen (USB
+# sticks, and the code for the phone). The language packs let the kiosk be set
+# to the languages that the assistant speaks.
 RUN dnf install -y \
     avahi nss-mdns keyd opendoas \
     zenity dunst unclutter \
+    udisks2 polkit qrencode \
+    glibc-langpack-ca glibc-langpack-es \
     && dnf clean all
 
 # Xiboplayer packages — arexibo excluded from default image (~150 MB qt6 pull).

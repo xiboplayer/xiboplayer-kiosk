@@ -1,0 +1,23 @@
+#!/bin/bash
+# xibo-assistant — add content to this screen, or check it.
+#
+# Bound to Ctrl+N via kiosk/keyd-xibo.conf, and started by the USB stick
+# watcher (xiboplayer_kiosk.assistant.watcher) with the stick that was
+# plugged in. Starting it again brings the open window to the front.
+#
+# It runs under the systemd instance of the user: a program started by keyd
+# belongs to a system service, and polkit lets only a program of the local
+# session mount a USB stick.
+set -e
+export PYTHONPATH="${XIBO_KIOSK_DIR:-/usr/share/xiboplayer-kiosk}${PYTHONPATH:+:${PYTHONPATH}}"
+command=(python3 -m xiboplayer_kiosk --assistant "$@")
+
+settings=()
+for name in PYTHONPATH WAYLAND_DISPLAY DISPLAY GDK_BACKEND LANG LANGUAGE LC_ALL \
+            XDG_SESSION_TYPE XDG_CURRENT_DESKTOP XDG_ACTIVATION_TOKEN; do
+    [ -n "${!name}" ] && settings+=("--setenv=$name")
+done
+
+systemd-run --user --collect --quiet --description="Screen assistant" \
+    "${settings[@]}" -- "${command[@]}" && exit 0
+exec "${command[@]}"

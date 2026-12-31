@@ -5,3 +5,7 @@ dist/
 # Node.js build artifacts
 node_modules/
 .wrangler/
+
+# Python
+__pycache__/
+.pytest_cache/

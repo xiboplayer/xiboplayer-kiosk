@@ -6,7 +6,9 @@ for f in usr/lib/systemd/system/gdm.service \
          usr/lib64/security/pam_systemd.so \
          usr/share/wayland-sessions/gnome-kiosk-script-wayland.desktop \
          usr/share/xiboplayer-kiosk/xiboplayer-kiosk-session \
-         usr/bin/xiboplayer-electron usr/bin/xiboplayer-chromium; do
+         usr/bin/xiboplayer-electron usr/bin/xiboplayer-chromium \
+         usr/lib/systemd/system/udisks2.service usr/lib/systemd/system/polkit.service \
+         usr/bin/qrencode; do
     if [ ! -e "$BUILDROOT/$f" ]; then
         echo "FATAL: /$f is missing from the image" >&2
         exit 1

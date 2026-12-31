@@ -1,0 +1,797 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the xiboplayer-kiosk package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: xiboplayer-kiosk\n"
+"Report-Msgid-Bugs-To: https://github.com/xiboplayer/xiboplayer-kiosk/issues\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Network"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Not known. The next line says whether the CMS can be reached."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Not connected. Plug in a network cable or choose a Wi-Fi network."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "This network asks to sign in on a web page first. Use another network, or ask for access without that page."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Connected by cable."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "Connected to the Wi-Fi network {name}."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Connected to the mobile network."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "CMS"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "No CMS is set. Enter its address and key."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py xiboplayer_kiosk/assistant/texts.py
+msgid "The player has not contacted its CMS yet. Start the player and look here again in a minute."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "The certificate of {address} is not valid. This computer has the time {time}: if that is wrong, correct the time zone."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{address} does not accept the key of this computer. Enter the key again."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Content cannot be added here with this CMS. Add it at {address}."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "Connected to {address}."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{address} answers with an error. Try again later, or tell the person who runs the CMS."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{address} cannot be reached. Check the network and the address."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Display in the CMS"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "Not approved yet. In the CMS, open Displays and authorise “{name}”."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Not approved yet. In the CMS, open Displays and authorise the new display."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "Approved, with the name “{name}”."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Approved."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Known when the CMS can be reached."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "PIN"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Set. Content can be added at the screen."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "No PIN is set, so nobody can add content here. In the CMS, open Displays, edit “{name}” and give it a PIN of 4 to 8 digits."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "No PIN is set, so nobody can add content here. In the CMS, open Displays, edit this display and give it a PIN of 4 to 8 digits."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Player"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{player} is running."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{player} is not running. Restart the computer, or choose the player again."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Resolution"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{size}, the same as in the CMS."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "The screen is turned: it is {here} and the CMS has {there}. Turn it in the settings, or correct the display in the CMS."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "The screen is {here} and the CMS has {there}. The content is scaled to fit."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Send"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Add content"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Enter PIN"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Delete"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Continue"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "The PIN has 4 to 8 digits."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "This screen"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "USB stick"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Plug in a stick with pictures, videos or PDFs."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Use a phone"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Send pictures and videos from a phone, with a QR code."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Added at this screen"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Check this screen"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Network, CMS, player and resolution."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "USB stick with pictures, videos or PDFs"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Remove"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Next"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Content found"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "These cannot be shown"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "There is more on the stick than what is listed here. Put the files for this screen in the first folder."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "{marked} of {count} file is marked."
+msgid_plural "{marked} of {count} files are marked."
+msgstr[0] ""
+msgstr[1] ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "{limit} at most can be shown."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Mark none"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "Mark the first {limit}"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Mark all"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Show now"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "How to show it"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "What is on the screen now"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "These files are shown together with the ones added before."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "The present content stays, and these files alternate with it."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "There is no room: {limit} files at most can be shown."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Replace it"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Only these files are shown."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Add to it"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Each picture stays"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "It stays on the screen"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Cancel"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Sending"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Sending the files…"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "The present content stays on the screen until everything is there."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "You can remove the USB stick."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Stopping…"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Putting it on the screen…"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "Sending {number} of {count}"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "The connection was lost. Trying again…"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Not added"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Undo"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Close"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Tell me what you want"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Nothing was added at this screen."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "QR code"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Point the camera of the phone at the code and open the page. It asks for the same PIN."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "The code works until {time}."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Check again"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Good"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Look at this"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "To be solved"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Not known yet"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Choose Wi-Fi"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Enter the CMS"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Set the time zone"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Choose the player"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Display settings"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Until it is removed"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Until the end of today"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Until the end of tomorrow"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, no-python-format
+msgid "%A %-d %B"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Until the end of {day}"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Until {day} at {time}"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "The screen cannot show {type} files."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Not a picture, video or PDF that the screen can show."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The file is empty."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Too large: {size}. The limit is {limit}."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Too many pixels: {width} × {height}. The limit is {limit} megapixels."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The file is damaged or not complete."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The screen cannot play this kind of video. Save it as MP4 (H.264)."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "The video is {width} × {height}, more than this screen ({screen}). It may not play smoothly."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The file cannot be read."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Picture"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Video"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "PDF"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Too large for the CMS. The limit is {limit}."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS does not accept this kind of file."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS did not accept this file."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Too many wrong PINs. Try again in {count} minute."
+msgid_plural "Too many wrong PINs. Try again in {count} minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS cannot be reached"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "There is no answer from {address}. Check the network."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "The certificate of {address} is not valid, or this computer has a wrong date."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Not possible with this CMS"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "No CMS is set"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This computer does not know yet where its content comes from."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The player is not ready"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS does not accept this computer"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The key of the CMS on this computer is not right."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This display is not approved yet"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "In the CMS, open Displays and authorise the new display."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The USB stick was removed"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Plug it in again to go on."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Nothing was added"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "None of the files could be used."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "These are too many files"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{limit} files at most can be shown. Choose fewer, or replace what was added before."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS has no more room"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Ask the person who runs the CMS to make room."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This cannot be undone"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The content was changed again, or one of the files is not in the CMS any more."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS is busy"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Try again in a minute."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS did not accept the change"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Try again, or add the content at {address}."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This does not work with words now"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Go on with the buttons, they do the same."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Something went wrong here"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The assistant stopped before it did something wrong. Close it and start again."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS has a problem"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The content on the screen has not changed."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This USB stick cannot be read"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Its format is not known here. Use a stick formatted as FAT32, exFAT or NTFS."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "USB sticks cannot be read"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This computer has no program to open them. Use a phone to add content."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This computer does not allow it. Use a phone to add content."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This USB stick is in use"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Another program has opened it. Take it out and plug it in again."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Take it out and plug it in again, or try another one."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Adding content here is closed"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Try again"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "This PIN is not right."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The PIN has changed. Enter the new one."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Reading the USB stick…"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Back"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Nothing to show on this stick"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "There are no pictures, videos or PDFs on it."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Or tell me: only these, until Sunday"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The screen shows it in a moment."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Done"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The screen shows again what it had before."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Go on"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Undoing…"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Undone"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Removing…"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Removed"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "What was added at this screen is not shown any more."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Preparing the code…"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The code cannot be made"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Use a USB stick to add content."
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The settings cannot be opened"
+msgstr ""
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The program for them is not installed."
+msgstr ""

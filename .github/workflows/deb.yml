@@ -16,6 +16,7 @@ jobs:
     with:
       package-name: xiboplayer-kiosk
       deb-script: 'deb/build-deb.sh'
+      extra-build-deps: 'gettext'
       distro-matrix: '["ubuntu:24.04", "debian:trixie"]'
       # The package is Architecture: all, so one build serves every computer.
       # Two builds make two files with the same name and different content,

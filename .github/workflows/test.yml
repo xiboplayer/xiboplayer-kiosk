@@ -17,10 +17,17 @@ jobs:
 
   python:
     runs-on: ubuntu-latest
+    container: fedora:45
     steps:
+      - name: Install Python, GTK and the test tools
+        run: >-
+          dnf install -y --setopt=install_weak_deps=False
+          git python3-pytest python3-gobject gobject-introspection gtk4
+          libadwaita gdk-pixbuf2
+          openssl qrencode zbar dbus-daemon gettext xorg-x11-server-Xvfb
       - uses: actions/checkout@v6.0.2
-      - name: Install pytest + openssl
-        run: sudo apt-get update && sudo apt-get install -y python3-pytest openssl
-      - name: Run Python unit tests
-        run: python3 -m pytest -q xiboplayer_kiosk/tests
+      - name: Run the Python tests
         working-directory: kiosk
+        env:
+          XIBO_WINDOW_TESTS: 1
+        run: xvfb-run -a python3 -m pytest -q xiboplayer_kiosk/tests

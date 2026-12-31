@@ -33,6 +33,9 @@ gsettings set org.gnome.settings-daemon.plugins.power idle-dim false
 gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing'
 gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type 'nothing'
 gsettings set org.gnome.settings-daemon.plugins.power power-button-action 'nothing'
+# The session does not mount USB sticks: the screen assistant does, to read only.
+gsettings set org.gnome.desktop.media-handling automount false
+gsettings set org.gnome.desktop.media-handling automount-open false
 # GNOME donation popup fix. The correct key per 0x0's Singularity 4 #374 is
 # donation-reminder-enabled on the housekeeping plugin. The old
 # show-donation-popup key was confirmed ineffective in S6 #370 on 0.4.19.
@@ -172,6 +175,11 @@ fi
 # On Debian the browser keeps its own list of certificates.
 "${XIBO_KIOSK_DIR}/xibo-browser-certificates.sh" || true
 systemctl --user start "$PLAYER_SERVICE" 2>/dev/null || true
+
+# Open the assistant when a USB stick with content is plugged in (#243). Not
+# during the first boot, where a stick may bring the settings of the kiosk.
+PYTHONPATH="$XIBO_KIOSK_DIR" python3 -m xiboplayer_kiosk.assistant.watcher 2>&1 \
+    | logger -t xibo-assistant &
 
 # Monitor player health
 FAIL_COUNT=0

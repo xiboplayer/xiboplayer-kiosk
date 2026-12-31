@@ -1,5 +1,5 @@
 Name:           xiboplayer-kiosk
-Version:        0.5.5
+Version:        0.6.0
 Release:        1%{?dist}
 Summary:        Kiosk session scripts for Xibo digital signage players
 
@@ -9,6 +9,16 @@ Source0:        %{name}-%{version}.tar.gz
 
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
+# The translations, and the tests of %check.
+BuildRequires:  gettext
+BuildRequires:  python3-pytest
+BuildRequires:  python3-gobject
+BuildRequires:  gobject-introspection
+BuildRequires:  gtk4
+BuildRequires:  libadwaita
+BuildRequires:  gdk-pixbuf2
+BuildRequires:  qrencode
+BuildRequires:  openssl
 
 Requires:       gnome-kiosk-script-session
 Requires:       dunst
@@ -27,6 +37,16 @@ Requires:       libva
 Requires:       dconf
 Requires:       glib2
 Requires:       alternatives
+# The assistant to add content at the screen: the window, the USB sticks (mounted
+# by udisks, which asks polkit), and the code for the phone. GTK's typelib needs
+# the one of cairo, which is in gobject-introspection.
+Requires:       gtk4
+Requires:       libadwaita
+Requires:       gdk-pixbuf2
+Requires:       gobject-introspection
+Requires:       udisks2
+Requires:       polkit
+Requires:       qrencode
 Requires:       ca-certificates
 Requires:       openssl
 Recommends:     xiboplayer-chromium
@@ -111,6 +131,17 @@ done
 # drops the old shell scripts.
 install -Dm755 kiosk/xibo-first-boot  %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-first-boot
 install -Dm755 kiosk/xibo-reconfigure %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-reconfigure
+# The assistant to add content at the screen (Ctrl+N, or a USB stick), with its
+# translations. They have no %%lang() mark: a system that installs few languages
+# would leave them out, and the kiosk chooses its language later.
+install -Dm755 kiosk/xibo-assistant %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-assistant
+install -d %{buildroot}%{_datadir}/xiboplayer-kiosk/xiboplayer_kiosk/assistant
+install -m644 kiosk/xiboplayer_kiosk/assistant/*.py %{buildroot}%{_datadir}/xiboplayer-kiosk/xiboplayer_kiosk/assistant/
+for po in kiosk/po/*.po; do
+    dir=%{buildroot}%{_datadir}/locale/$(basename "$po" .po)/LC_MESSAGES
+    install -d "$dir"
+    msgfmt --check --output-file="$dir/xiboplayer-kiosk.mo" "$po"
+done
 install -Dm755 kiosk/xibo-keyd-open-terminal.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-keyd-open-terminal.sh
 # Issue #102 branding — xiboplayer logo (used as zenity dialog window
 # icon in the first-boot menu splash, among other places).
@@ -151,6 +182,10 @@ install -Dm644 mkosi-extra/etc/chromium/policies/managed/xiboplayer-kiosk.json %
 # /usr/share/xiboplayer-kiosk/xiboplayer-kiosk-session. This avoids the
 # install-order file-conflict race with gnome-kiosk-script-session (#153).
 
+%check
+cd kiosk
+PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_kiosk/tests
+
 %files
 %dir %{_datadir}/xiboplayer-kiosk
 %{_datadir}/xiboplayer-kiosk/xiboplayer-kiosk-session
@@ -178,6 +213,10 @@ install -Dm644 mkosi-extra/etc/chromium/policies/managed/xiboplayer-kiosk.json %
 %{_datadir}/xiboplayer-kiosk/xiboplayer_kiosk/*.py
 %{_datadir}/xiboplayer-kiosk/xiboplayer_kiosk/services/*.py
 %{_datadir}/xiboplayer-kiosk/xiboplayer_kiosk/dialogs/*.py
+%dir %{_datadir}/xiboplayer-kiosk/xiboplayer_kiosk/assistant
+%{_datadir}/xiboplayer-kiosk/xiboplayer_kiosk/assistant/*.py
+%{_datadir}/xiboplayer-kiosk/xibo-assistant
+%{_datadir}/locale/*/LC_MESSAGES/xiboplayer-kiosk.mo
 %{_datadir}/xiboplayer-kiosk/xibo-first-boot
 %{_datadir}/xiboplayer-kiosk/xibo-reconfigure
 %{_datadir}/xiboplayer-kiosk/xibo-keyd-open-terminal.sh
@@ -207,6 +246,12 @@ install -Dm644 mkosi-extra/etc/chromium/policies/managed/xiboplayer-kiosk.json %
 /usr/bin/dconf update &>/dev/null || :
 
 %changelog
+* Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.0-1
+- feat(assistant): add photos, videos and PDFs at the screen, from a USB stick
+- feat(kickstart): install the atomic kiosk over the network
+- fix(atomic): restart for an update only at night
+- fix(wifi): a name or password with a line break is really refused
+
 * Wed Dec 30 2026 Pau Aliagas <pau@xiboplayer.org> - 0.5.5-1
 - feat: give the browser the certificate of the CMS on Debian and Ubuntu
 - feat(setup): install and check the certificate of the CMS

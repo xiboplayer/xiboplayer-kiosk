@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (2026-12-31)
+
+- **Screen assistant** (#243): plug in a USB stick or press **Ctrl+N** to add photos, videos and PDFs at the screen itself. A window opens above the content, which keeps playing, and asks for the PIN of the screen. It adds the files to the programme or puts them in its place, until the day you choose, with undo. *Check this screen* goes through network, CMS, PIN, player and resolution and opens the panel that solves each point. Works with the keyboard alone, in landscape and portrait, in English, Catalan and Spanish. The session itself no longer mounts USB sticks; the assistant opens them, to read only. New packages needed: `udisks2`, `polkit`, `qrencode`.
+- **Network installation of the kiosk that updates itself** (#254): `kickstart/xiboplayer-kiosk-atomic.ks` installs it from a normal Fedora netinstall with the same `xibo.*` options as the normal kickstart, and erases only one disk. The network menu offers it.
+- **Updates only at night** (#252): the kiosk that updates itself downloads the update during the day and restarts for it between 03:30 and 04:30, local time.
+- A Wi-Fi name or password with a line break is refused.
+
 ## 0.5.5 (2026-12-30)
 
 - feat: give the browser the certificate of the CMS on Debian and Ubuntu
@@ -7,9 +14,6 @@
 - fix(image): install the session, driver, firmware and Vulkan packages the kiosk needs
 - fix(mkosi): keep gdm in the disk images
 - fix(atomic): let the ISO builder find the Fedora 45 repositories
-
-## Unreleased
-
 - **Certificate of the CMS.** `xibo-trust-certificate.sh` installs a private certificate in the system, from PEM or DER, and changes nothing when the system does not accept it. During the installation it takes the file named by `cms_certificate` in the `setup.json` of the USB stick.
 - The setup window tells when the certificate of the CMS will not be accepted by the player, and why.
 - On Debian and Ubuntu the browser gets that certificate too, when the session starts.

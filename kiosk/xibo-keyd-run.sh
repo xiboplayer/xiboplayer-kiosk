@@ -16,7 +16,19 @@
 
 set -e
 
-KIOSK_USER=$(who | awk 'NR==1{print $1}')
+# The user of the session on the screen. Not simply the first one who is logged
+# in: that may be somebody on a console or over SSH, who has no display.
+screen_user() {
+    local session
+    session=$(loginctl show-seat seat0 --property=ActiveSession --value 2>/dev/null) || return 0
+    [ -n "$session" ] || return 0
+    loginctl show-session "$session" --property=Name --property=Type --property=Class 2>/dev/null |
+        awk -F= '{ is[$1] = $2 }
+                 END { if (is["Class"] == "user" && is["Type"] ~ /^(wayland|x11)$/) print is["Name"] }'
+}
+
+KIOSK_USER=$(screen_user)
+[ -z "$KIOSK_USER" ] && KIOSK_USER=$(who | awk 'NR==1{print $1}')
 [ -z "$KIOSK_USER" ] && KIOSK_USER=xibo
 [ -z "$KIOSK_USER" ] && exit 1
 

@@ -50,6 +50,16 @@ name = "unclutter"
 [[packages]]
 name = "opendoas"
 
+# The assistant to add content at the screen (USB sticks, code for the phone)
+[[packages]]
+name = "udisks2"
+
+[[packages]]
+name = "polkit"
+
+[[packages]]
+name = "qrencode"
+
 # Networking
 [[packages]]
 name = "avahi"

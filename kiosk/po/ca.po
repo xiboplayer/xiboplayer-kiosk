@@ -1,0 +1,791 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: xiboplayer-kiosk\n"
+"Report-Msgid-Bugs-To: https://github.com/xiboplayer/xiboplayer-kiosk/issues\n"
+"PO-Revision-Date: 2026-12-30 04:30+0100\n"
+"Last-Translator: Pau Aliagas <pau@xiboplayer.org>\n"
+"Language-Team: Catalan\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Network"
+msgstr "Xarxa"
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Not known. The next line says whether the CMS can be reached."
+msgstr "No se sap. La línia següent diu si s'arriba al CMS."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Not connected. Plug in a network cable or choose a Wi-Fi network."
+msgstr "Sense connexió. Connecteu un cable de xarxa o trieu una xarxa Wi-Fi."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "This network asks to sign in on a web page first. Use another network, or ask for access without that page."
+msgstr "Aquesta xarxa demana identificar-se abans en una pàgina web. Feu servir una altra xarxa, o demaneu accés sense aquesta pàgina."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Connected by cable."
+msgstr "Connectat per cable."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "Connected to the Wi-Fi network {name}."
+msgstr "Connectat a la xarxa Wi-Fi {name}."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Connected to the mobile network."
+msgstr "Connectat a la xarxa mòbil."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "CMS"
+msgstr "CMS"
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "No CMS is set. Enter its address and key."
+msgstr "No hi ha cap CMS configurat. Introduïu-ne l'adreça i la clau."
+
+#: xiboplayer_kiosk/assistant/checks.py xiboplayer_kiosk/assistant/texts.py
+msgid "The player has not contacted its CMS yet. Start the player and look here again in a minute."
+msgstr "El reproductor encara no ha contactat amb el seu CMS. Engegueu el reproductor i torneu a mirar-ho d'aquí a un minut."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "The certificate of {address} is not valid. This computer has the time {time}: if that is wrong, correct the time zone."
+msgstr "El certificat de {address} no és vàlid. Aquest ordinador té l'hora {time}: si no és correcta, corregiu la zona horària."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{address} does not accept the key of this computer. Enter the key again."
+msgstr "{address} no accepta la clau d'aquest ordinador. Torneu a introduir la clau."
+
+#: xiboplayer_kiosk/assistant/checks.py xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Content cannot be added here with this CMS. Add it at {address}."
+msgstr "Amb aquest CMS no es pot afegir contingut des d'aquí. Afegiu-lo a {address}."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "Connected to {address}."
+msgstr "Connectat a {address}."
+
+#: xiboplayer_kiosk/assistant/checks.py xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{address} answers with an error. Try again later, or tell the person who runs the CMS."
+msgstr "{address} respon amb un error. Torneu-ho a provar més tard, o aviseu qui gestiona el CMS."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{address} cannot be reached. Check the network and the address."
+msgstr "No s'arriba a {address}. Comproveu la xarxa i l'adreça."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Display in the CMS"
+msgstr "Pantalla al CMS"
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "Not approved yet. In the CMS, open Displays and authorise “{name}”."
+msgstr "Encara no està autoritzada. Al CMS, obriu Pantalles i autoritzeu «{name}»."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Not approved yet. In the CMS, open Displays and authorise the new display."
+msgstr "Encara no està autoritzada. Al CMS, obriu Pantalles i autoritzeu la pantalla nova."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "Approved, with the name “{name}”."
+msgstr "Autoritzada, amb el nom «{name}»."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Approved."
+msgstr "Autoritzada."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Known when the CMS can be reached."
+msgstr "Se sabrà quan s'arribi al CMS."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "PIN"
+msgstr "PIN"
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Set. Content can be added at the screen."
+msgstr "Configurat. Es pot afegir contingut des de la pantalla."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "No PIN is set, so nobody can add content here. In the CMS, open Displays, edit “{name}” and give it a PIN of 4 to 8 digits."
+msgstr "No hi ha cap PIN, i per això ningú no pot afegir contingut aquí. Al CMS, obriu Pantalles, editeu «{name}» i poseu-hi un PIN de 4 a 8 xifres."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "No PIN is set, so nobody can add content here. In the CMS, open Displays, edit this display and give it a PIN of 4 to 8 digits."
+msgstr "No hi ha cap PIN, i per això ningú no pot afegir contingut aquí. Al CMS, obriu Pantalles, editeu aquesta pantalla i poseu-hi un PIN de 4 a 8 xifres."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Player"
+msgstr "Reproductor"
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{player} is running."
+msgstr "{player} està en marxa."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{player} is not running. Restart the computer, or choose the player again."
+msgstr "{player} no està en marxa. Reinicieu l'ordinador, o torneu a triar el reproductor."
+
+#: xiboplayer_kiosk/assistant/checks.py
+msgid "Resolution"
+msgstr "Resolució"
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "{size}, the same as in the CMS."
+msgstr "{size}, la mateixa que al CMS."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "The screen is turned: it is {here} and the CMS has {there}. Turn it in the settings, or correct the display in the CMS."
+msgstr "La pantalla està girada: és de {here} i el CMS té {there}. Gireu-la a la configuració, o corregiu la pantalla al CMS."
+
+#: xiboplayer_kiosk/assistant/checks.py
+#, python-brace-format
+msgid "The screen is {here} and the CMS has {there}. The content is scaled to fit."
+msgstr "La pantalla és de {here} i el CMS té {there}. El contingut s'escala perquè hi càpiga."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Send"
+msgstr "Envia"
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Add content"
+msgstr "Afegeix contingut"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Enter PIN"
+msgstr "Introduïu el PIN"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Delete"
+msgstr "Esborra"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Continue"
+msgstr "Continua"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "The PIN has 4 to 8 digits."
+msgstr "El PIN té de 4 a 8 xifres."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "This screen"
+msgstr "Aquesta pantalla"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "USB stick"
+msgstr "Memòria USB"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Plug in a stick with pictures, videos or PDFs."
+msgstr "Connecteu una memòria amb imatges, vídeos o PDF."
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Use a phone"
+msgstr "Fes servir un telèfon"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Send pictures and videos from a phone, with a QR code."
+msgstr "Envieu imatges i vídeos des d'un telèfon, amb un codi QR."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Added at this screen"
+msgstr "Afegit en aquesta pantalla"
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Check this screen"
+msgstr "Comprova aquesta pantalla"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Network, CMS, player and resolution."
+msgstr "Xarxa, CMS, reproductor i resolució."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "USB stick with pictures, videos or PDFs"
+msgstr "Memòria USB amb imatges, vídeos o PDF"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Remove"
+msgstr "Treu"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Next"
+msgstr "Següent"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Content found"
+msgstr "Contingut trobat"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "These cannot be shown"
+msgstr "Aquests no es poden mostrar"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "There is more on the stick than what is listed here. Put the files for this screen in the first folder."
+msgstr "A la memòria hi ha més coses de les que es veuen aquí. Poseu els fitxers per a aquesta pantalla a la carpeta principal."
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "{marked} of {count} file is marked."
+msgid_plural "{marked} of {count} files are marked."
+msgstr[0] "{marked} de {count} fitxer marcat."
+msgstr[1] "{marked} de {count} fitxers marcats."
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "{limit} at most can be shown."
+msgstr "Se'n poden mostrar {limit} com a màxim."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Mark none"
+msgstr "No en marquis cap"
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "Mark the first {limit}"
+msgstr "Marca els {limit} primers"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Mark all"
+msgstr "Marca'ls tots"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Show now"
+msgstr "Mostra-ho ara"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "How to show it"
+msgstr "Com s'ha de mostrar"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "What is on the screen now"
+msgstr "El que hi ha ara a la pantalla"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "These files are shown together with the ones added before."
+msgstr "Aquests fitxers es mostren juntament amb els que s'havien afegit abans."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "The present content stays, and these files alternate with it."
+msgstr "El contingut actual es queda, i aquests fitxers s'hi alternen."
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "There is no room: {limit} files at most can be shown."
+msgstr "No hi caben: es poden mostrar {limit} fitxers com a màxim."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Replace it"
+msgstr "Substitueix-ho"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Only these files are shown."
+msgstr "Només es mostren aquests fitxers."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Add to it"
+msgstr "Afegeix-ho"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Each picture stays"
+msgstr "Cada imatge dura"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "It stays on the screen"
+msgstr "Es queda a la pantalla"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Cancel"
+msgstr "Cancel·la"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Sending"
+msgstr "Enviament"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Sending the files…"
+msgstr "S'estan enviant els fitxers…"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "The present content stays on the screen until everything is there."
+msgstr "El contingut actual es queda a la pantalla fins que hagi arribat tot."
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "You can remove the USB stick."
+msgstr "Ja podeu treure la memòria USB."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Stopping…"
+msgstr "S'està aturant…"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Putting it on the screen…"
+msgstr "S'està posant a la pantalla…"
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "Sending {number} of {count}"
+msgstr "S'està enviant {number} de {count}"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "The connection was lost. Trying again…"
+msgstr "S'ha perdut la connexió. Es torna a provar…"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Not added"
+msgstr "No afegits"
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Undo"
+msgstr "Desfés"
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Close"
+msgstr "Tanca"
+
+#: xiboplayer_kiosk/assistant/pages.py xiboplayer_kiosk/assistant/window.py
+msgid "Tell me what you want"
+msgstr "Digueu-me què voleu"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Nothing was added at this screen."
+msgstr "No s'ha afegit res en aquesta pantalla."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "QR code"
+msgstr "Codi QR"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Point the camera of the phone at the code and open the page. It asks for the same PIN."
+msgstr "Apunteu la càmera del telèfon al codi i obriu la pàgina. Us demanarà el mateix PIN."
+
+#: xiboplayer_kiosk/assistant/pages.py
+#, python-brace-format
+msgid "The code works until {time}."
+msgstr "El codi funciona fins a les {time}."
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Check again"
+msgstr "Torna-ho a comprovar"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Good"
+msgstr "Correcte"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Look at this"
+msgstr "Reviseu-ho"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "To be solved"
+msgstr "Per resoldre"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Not known yet"
+msgstr "Encara no se sap"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Choose Wi-Fi"
+msgstr "Tria la Wi-Fi"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Enter the CMS"
+msgstr "Introdueix el CMS"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Set the time zone"
+msgstr "Defineix la zona horària"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Choose the player"
+msgstr "Tria el reproductor"
+
+#: xiboplayer_kiosk/assistant/pages.py
+msgid "Display settings"
+msgstr "Configuració de la pantalla"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{count} minute"
+msgid_plural "{count} minutes"
+msgstr[0] "{count} minut"
+msgstr[1] "{count} minuts"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} segon"
+msgstr[1] "{count} segons"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Until it is removed"
+msgstr "Fins que es tregui"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Until the end of today"
+msgstr "Fins al final d'avui"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Until the end of tomorrow"
+msgstr "Fins al final de demà"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, no-python-format
+msgid "%A %-d %B"
+msgstr "%A %-d %B"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Until the end of {day}"
+msgstr "Fins al final de {day}"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Until {day} at {time}"
+msgstr "Fins {day} a les {time}"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "The screen cannot show {type} files."
+msgstr "La pantalla no pot mostrar fitxers {type}."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Not a picture, video or PDF that the screen can show."
+msgstr "No és cap imatge, vídeo o PDF que la pantalla pugui mostrar."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The file is empty."
+msgstr "El fitxer és buit."
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Too large: {size}. The limit is {limit}."
+msgstr "Massa gran: {size}. El límit és de {limit}."
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Too many pixels: {width} × {height}. The limit is {limit} megapixels."
+msgstr "Massa píxels: {width} × {height}. El límit és de {limit} megapíxels."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The file is damaged or not complete."
+msgstr "El fitxer està malmès o incomplet."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The screen cannot play this kind of video. Save it as MP4 (H.264)."
+msgstr "La pantalla no pot reproduir aquest tipus de vídeo. Deseu-lo com a MP4 (H.264)."
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "The video is {width} × {height}, more than this screen ({screen}). It may not play smoothly."
+msgstr "El vídeo és de {width} × {height}, més que aquesta pantalla ({screen}). Potser no es veurà fluid."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The file cannot be read."
+msgstr "El fitxer no es pot llegir."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Picture"
+msgstr "Imatge"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Video"
+msgstr "Vídeo"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "PDF"
+msgstr "PDF"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Too large for the CMS. The limit is {limit}."
+msgstr "Massa gran per al CMS. El límit és de {limit}."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS does not accept this kind of file."
+msgstr "El CMS no accepta aquest tipus de fitxer."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS did not accept this file."
+msgstr "El CMS no ha acceptat aquest fitxer."
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Too many wrong PINs. Try again in {count} minute."
+msgid_plural "Too many wrong PINs. Try again in {count} minutes."
+msgstr[0] "Massa PIN incorrectes. Torneu-ho a provar d'aquí a {count} minut."
+msgstr[1] "Massa PIN incorrectes. Torneu-ho a provar d'aquí a {count} minuts."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS cannot be reached"
+msgstr "No s'arriba al CMS"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "There is no answer from {address}. Check the network."
+msgstr "{address} no respon. Comproveu la xarxa."
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "The certificate of {address} is not valid, or this computer has a wrong date."
+msgstr "El certificat de {address} no és vàlid, o aquest ordinador té una data incorrecta."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Not possible with this CMS"
+msgstr "No és possible amb aquest CMS"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "No CMS is set"
+msgstr "No hi ha cap CMS configurat"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This computer does not know yet where its content comes from."
+msgstr "Aquest ordinador encara no sap d'on ve el seu contingut."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The player is not ready"
+msgstr "El reproductor no està a punt"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS does not accept this computer"
+msgstr "El CMS no accepta aquest ordinador"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The key of the CMS on this computer is not right."
+msgstr "La clau del CMS d'aquest ordinador no és correcta."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This display is not approved yet"
+msgstr "Aquesta pantalla encara no està autoritzada"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "In the CMS, open Displays and authorise the new display."
+msgstr "Al CMS, obriu Pantalles i autoritzeu la pantalla nova."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The USB stick was removed"
+msgstr "S'ha tret la memòria USB"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Plug it in again to go on."
+msgstr "Torneu-la a connectar per continuar."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Nothing was added"
+msgstr "No s'ha afegit res"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "None of the files could be used."
+msgstr "No s'ha pogut fer servir cap dels fitxers."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "These are too many files"
+msgstr "Són massa fitxers"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{limit} files at most can be shown. Choose fewer, or replace what was added before."
+msgstr "Es poden mostrar {limit} fitxers com a màxim. Trieu-ne menys o substituïu el que ja s'havia afegit."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS has no more room"
+msgstr "El CMS no té més espai"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Ask the person who runs the CMS to make room."
+msgstr "Demaneu a qui gestiona el CMS que hi faci lloc."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This cannot be undone"
+msgstr "Això no es pot desfer"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The content was changed again, or one of the files is not in the CMS any more."
+msgstr "El contingut s'ha tornat a canviar, o un dels fitxers ja no és al CMS."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS is busy"
+msgstr "El CMS està ocupat"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Try again in a minute."
+msgstr "Torneu-ho a provar d'aquí a un minut."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS did not accept the change"
+msgstr "El CMS no ha acceptat el canvi"
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "Try again, or add the content at {address}."
+msgstr "Torneu-ho a provar, o afegiu el contingut a {address}."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This does not work with words now"
+msgstr "Ara això no funciona amb paraules"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Go on with the buttons, they do the same."
+msgstr "Continueu amb els botons, fan el mateix."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Something went wrong here"
+msgstr "Alguna cosa ha fallat aquí"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The assistant stopped before it did something wrong. Close it and start again."
+msgstr "L'assistent s'ha aturat abans de fer res malament. Tanqueu-lo i torneu a començar."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The CMS has a problem"
+msgstr "El CMS té un problema"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "The content on the screen has not changed."
+msgstr "El contingut de la pantalla no ha canviat."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This USB stick cannot be read"
+msgstr "Aquesta memòria USB no es pot llegir"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Its format is not known here. Use a stick formatted as FAT32, exFAT or NTFS."
+msgstr "Aquí no se'n reconeix el format. Feu servir una memòria amb format FAT32, exFAT o NTFS."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "USB sticks cannot be read"
+msgstr "Les memòries USB no es poden llegir"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This computer has no program to open them. Use a phone to add content."
+msgstr "Aquest ordinador no té cap programa per obrir-les. Feu servir un telèfon per afegir contingut."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This computer does not allow it. Use a phone to add content."
+msgstr "Aquest ordinador no ho permet. Feu servir un telèfon per afegir contingut."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "This USB stick is in use"
+msgstr "Aquesta memòria USB s'està fent servir"
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Another program has opened it. Take it out and plug it in again."
+msgstr "L'ha oberta un altre programa. Traieu-la i torneu-la a connectar."
+
+#: xiboplayer_kiosk/assistant/texts.py
+msgid "Take it out and plug it in again, or try another one."
+msgstr "Traieu-la i torneu-la a connectar, o proveu-ne una altra."
+
+#: xiboplayer_kiosk/assistant/texts.py
+#, python-brace-format
+msgid "{count} file"
+msgid_plural "{count} files"
+msgstr[0] "{count} fitxer"
+msgstr[1] "{count} fitxers"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Adding content here is closed"
+msgstr "Aquí no es pot afegir contingut"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Try again"
+msgstr "Torna-ho a provar"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "This PIN is not right."
+msgstr "Aquest PIN no és correcte."
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The PIN has changed. Enter the new one."
+msgstr "El PIN ha canviat. Introduïu el nou."
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Reading the USB stick…"
+msgstr "S'està llegint la memòria USB…"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Back"
+msgstr "Enrere"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Nothing to show on this stick"
+msgstr "Res per mostrar en aquesta memòria"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "There are no pictures, videos or PDFs on it."
+msgstr "No hi ha imatges, vídeos ni PDF."
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Or tell me: only these, until Sunday"
+msgstr "O digueu-me: només aquests, fins diumenge"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The screen shows it in a moment."
+msgstr "La pantalla ho mostrarà d'aquí a un moment."
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Done"
+msgstr "Fet"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The screen shows again what it had before."
+msgstr "La pantalla torna a mostrar el que tenia abans."
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Go on"
+msgstr "Continua"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Undoing…"
+msgstr "S'està desfent…"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Undone"
+msgstr "Desfet"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Removing…"
+msgstr "S'està traient…"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Removed"
+msgstr "Tret"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "What was added at this screen is not shown any more."
+msgstr "El que s'havia afegit en aquesta pantalla ja no es mostra."
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Preparing the code…"
+msgstr "S'està preparant el codi…"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The code cannot be made"
+msgstr "No es pot fer el codi"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "Use a USB stick to add content."
+msgstr "Feu servir una memòria USB per afegir contingut."
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The settings cannot be opened"
+msgstr "No es pot obrir la configuració"
+
+#: xiboplayer_kiosk/assistant/window.py
+msgid "The program for them is not installed."
+msgstr "El programa que la gestiona no està instal·lat."
