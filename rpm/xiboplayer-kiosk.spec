@@ -1,5 +1,5 @@
 Name:           xiboplayer-kiosk
-Version:        0.6.0
+Version:        0.6.1
 Release:        1%{?dist}
 Summary:        Kiosk session scripts for Xibo digital signage players
 
@@ -246,6 +246,10 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 /usr/bin/dconf update &>/dev/null || :
 
 %changelog
+* Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.1-1
+- fix(assistant): ask for the state of the display with the PIN
+- fix(setup): let the messages go away by themselves
+
 * Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.0-1
 - feat(assistant): add photos, videos and PDFs at the screen, from a USB stick
 - feat(kickstart): install the atomic kiosk over the network
