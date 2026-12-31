@@ -1,5 +1,5 @@
 Name:           xiboplayer-kiosk
-Version:        0.6.2
+Version:        0.6.3
 Release:        1%{?dist}
 Summary:        Kiosk session scripts for Xibo digital signage players
 
@@ -246,6 +246,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 /usr/bin/dconf update &>/dev/null || :
 
 %changelog
+* Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.3-1
+- fix(setup): start the player again after its settings changed
+- fix(setup): keep the stored key when the field is left empty
+- fix(setup): tell when the CMS does not accept the key
+
 * Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.2-1
 - fix(assistant): keep the keyboard in its place after going back
 - fix(assistant): notice a new PIN when the closed window is asked for again
