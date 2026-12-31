@@ -9,13 +9,13 @@ Turn any PC or Raspberry Pi into a digital signage kiosk. Download a ready-made 
 | Image | Arch | Size | Download | Use case |
 |-------|------|------|----------|----------|
 | **Kickstart (traditional installer)** | | | | |
-| Netinstall ISO | x86_64 | 1.1GB | [xiboplayer-kiosk-netinstall_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk-netinstall_0.5.5_x86_64.iso) | Lightweight installer, downloads from Fedora mirrors. Always gets latest packages. |
-| Netinstall ISO | aarch64 | 1.1GB | [xiboplayer-kiosk-netinstall_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk-netinstall_0.5.5_aarch64.iso) | Same for ARM64. Raspberry Pi 5 network install. |
+| Netinstall ISO | x86_64 | 1.1GB | [xiboplayer-kiosk-netinstall_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.0/xiboplayer-kiosk-netinstall_0.6.0_x86_64.iso) | Lightweight installer, downloads from Fedora mirrors. Always gets latest packages. |
+| Netinstall ISO | aarch64 | 1.1GB | [xiboplayer-kiosk-netinstall_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.0/xiboplayer-kiosk-netinstall_0.6.0_aarch64.iso) | Same for ARM64. Raspberry Pi 5 network install. |
 | **Disk images (ready to boot, no installer)** | | | | |
-| QCOW2 | x86_64 | 1.7GB | [xiboplayer-kiosk_x86_64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk_0.5.5_x86_64.qcow2) | Virtual machines (QEMU/KVM, Proxmox, Gnome Boxes). Import and boot — no installation step. |
-| QCOW2 | aarch64 | ~1.7GB | [xiboplayer-kiosk_aarch64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk_0.5.5_aarch64.qcow2) | ARM64 virtual machines. |
-| Raw disk | x86_64 | 1.1GB | [xiboplayer-kiosk_x86_64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk_0.5.5_x86_64.raw.xz) | Write to SSD/eMMC: `xz -d *.raw.xz && dd if=*.raw of=/dev/sdX`. Industrial/embedded. |
-| Raw disk | aarch64 | ~1.1GB | [xiboplayer-kiosk_aarch64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.5.5/xiboplayer-kiosk_0.5.5_aarch64.raw.xz) | **Raspberry Pi 5 SD card**: `xz -d *.raw.xz && sudo dd if=*.raw of=/dev/mmcblkX bs=4M status=progress`. |
+| QCOW2 | x86_64 | 1.7GB | [xiboplayer-kiosk_x86_64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.0/xiboplayer-kiosk_0.6.0_x86_64.qcow2) | Virtual machines (QEMU/KVM, Proxmox, Gnome Boxes). Import and boot — no installation step. |
+| QCOW2 | aarch64 | ~1.7GB | [xiboplayer-kiosk_aarch64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.0/xiboplayer-kiosk_0.6.0_aarch64.qcow2) | ARM64 virtual machines. |
+| Raw disk | x86_64 | 1.1GB | [xiboplayer-kiosk_x86_64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.0/xiboplayer-kiosk_0.6.0_x86_64.raw.xz) | Write to SSD/eMMC: `xz -d *.raw.xz && dd if=*.raw of=/dev/sdX`. Industrial/embedded. |
+| Raw disk | aarch64 | ~1.1GB | [xiboplayer-kiosk_aarch64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.0/xiboplayer-kiosk_0.6.0_aarch64.raw.xz) | **Raspberry Pi 5 SD card**: `xz -d *.raw.xz && sudo dd if=*.raw of=/dev/mmcblkX bs=4M status=progress`. |
 | **Atomic (immutable OS, container-native updates)** | | | | |
 | Atomic ISO | x86_64 | ~3.1GB | [xiboplayer-kiosk-atomic_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261229/xiboplayer-kiosk-atomic_20261229_x86_64.iso) | Immutable Fedora bootc kiosk. `bootc upgrade` with instant rollback. Best for fleet deployments. |
 | Atomic ISO | aarch64 | ~2.9GB | [xiboplayer-kiosk-atomic_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261229/xiboplayer-kiosk-atomic_20261229_aarch64.iso) | Same for ARM64. RPi5 fleets, ARM kiosks. |
