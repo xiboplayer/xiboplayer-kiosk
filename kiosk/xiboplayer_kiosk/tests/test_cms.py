@@ -108,3 +108,78 @@ def test_checks_certificates(tmp_path, player, settings, expected):
         if settings is not None:
             (tmp_path / folder / "config.json").write_text(settings)
     assert cms.checks_certificates(player, tmp_path) is expected
+
+
+@pytest.mark.parametrize("player", ["Electron", "Chromium", "Arexibo"])
+def test_reads_back_what_was_saved(tmp_path, player):
+    cms.write_for_player(player, tmp_path, tmp_path, "https://cms.test/", "KEY", "Stand 14")
+    stored = cms.read_for_player(player, tmp_path, tmp_path)
+    assert (stored.url, stored.key, stored.name) == ("https://cms.test/", "KEY", "Stand 14")
+    assert "KEY" not in repr(stored)
+
+
+@pytest.mark.parametrize("content", [None, "not json", "[]", '{"cmsUrl": 5, "cmsKey": null}'])
+def test_nothing_stored_reads_as_empty(tmp_path, content):
+    (tmp_path / "electron").mkdir()
+    if content is not None:
+        (tmp_path / "electron" / "config.json").write_text(content)
+    assert cms.read_for_player("Electron", tmp_path, tmp_path) == cms.Settings()
+
+
+STORED = cms.Settings("https://cms.test/", "KEY", "Stand 14")
+
+
+@pytest.mark.parametrize("url", ["https://cms.test/", "https://cms.test", " https://CMS.test ", "cms.test"])
+def test_an_empty_key_keeps_the_stored_one_of_the_same_address(url):
+    assert cms.complete(url, "", "", STORED).key == "KEY"
+
+
+def test_an_empty_name_keeps_the_stored_one():
+    assert cms.complete("https://cms.test/", "NEW", " ", STORED).name == "Stand 14"
+
+
+def test_a_typed_key_takes_the_place_of_the_stored_one():
+    assert cms.complete("https://cms.test/", " NEW ", "", STORED).key == "NEW"
+
+
+@pytest.mark.parametrize(
+    ("url", "key", "stored"),
+    [
+        ("", "K", cms.Settings()),
+        ("   ", "K", STORED),
+        ("https://", "K", STORED),
+        ("ftp://cms.test/", "K", STORED),
+        ("https://cms test/", "K", STORED),
+        ("https://cms.test:port/", "K", STORED),
+        ("https://cms.test/", "", cms.Settings()),
+        ("https://other.test/", "", STORED),  # the key of one server is not sent to another
+        ("http://cms.test/", "", STORED),
+    ],
+)
+def test_incomplete_settings_are_refused_with_a_text(url, key, stored):
+    with pytest.raises(cms.SettingsError) as refused:
+        cms.complete(url, key, "", stored)
+    assert str(refused.value)
+    assert "KEY" not in str(refused.value)
+
+
+@pytest.mark.parametrize(
+    ("typed", "saved"),
+    [
+        ("cms.test", "https://cms.test/"),
+        ("cms.test:8443/xibo", "https://cms.test:8443/xibo/"),
+        ("http://10.0.0.5", "http://10.0.0.5/"),
+        ("https://cms.test/", "https://cms.test/"),
+    ],
+)
+def test_the_address_is_completed(typed, saved):
+    assert cms.complete(typed, "K", "", cms.Settings()).url == saved
+
+
+@pytest.mark.parametrize("player", ["Electron", "Chromium"])
+def test_a_damaged_file_does_not_stop_saving(tmp_path, player):
+    path = tmp_path / player.lower() / "config.json"
+    path.parent.mkdir()
+    path.write_text("[]")
+    cms.write_for_player(player, tmp_path, tmp_path, "https://cms.test/", "K", "D")
+    assert json.loads(path.read_text())["cmsKey"] == "K"

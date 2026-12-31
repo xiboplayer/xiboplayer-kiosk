@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.3 (2026-12-31)
+
+- **Changed settings reach the player** (#265): the settings window (**Ctrl+R**) starts the player again when it closes after a change. *Start player* used to close the window only, and the player went on with the old address and key until the computer was restarted.
+- **An empty key keeps the stored one** (#265): the window shows the stored address and name, and saving them without typing the key again no longer erases it. For another address the key is asked for.
+- **A wrong key is told** (#265): after saving, the window asks the CMS and says when it does not accept the key or does not answer, also at the first start. Before, a new computer with a wrong key stayed black without a word.
+
 ## 0.6.2 (2026-12-31)
 
 - **New content is shown without a restart**: the images carry player 0.7.26. Files added or replaced from a USB stick were stored, but the screen kept the old content until the player started again.

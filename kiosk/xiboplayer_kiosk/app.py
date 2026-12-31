@@ -29,9 +29,11 @@ from . import branding
 from .doas_runner import DoasRunner
 from .services import certificate as certificate_svc
 from .services import cms as cms_svc
+from .services import cms_key as cms_key_svc
 from .services import keyboard as kb_svc
 from .services import locale as locale_svc
 from .services import notify
+from .services import player as player_svc
 from .services import timezone as tz_svc
 from .services import wifi as wifi_svc
 from .state import KioskState
@@ -57,6 +59,8 @@ def _apply_dark_theme() -> None:
         pass
 
 
+_ANSWER_WITHIN = 10  # seconds that an answer of the CMS is waited for after the window closed
+
 PANELS = {"wifi": "_show_wifi", "cms": "_show_cms", "player": "_show_player", "timezone": "_show_timezone"}
 
 
@@ -73,11 +77,15 @@ class KioskApp(Adw.Application):
         self.state: KioskState | None = None
         self.doas = DoasRunner()
         self._window: KioskWindow | None = None
+        self._service = ""  # of the player that is on the screen
+        self._saved = self._start_wanted = self._closed = False
+        self._checks = 0  # questions to the CMS without an answer yet
 
     def do_activate(self):  # noqa: D401, N802
         """Build state, create the window, present it."""
         _apply_dark_theme()
         self.state = KioskState.load()
+        self._service = self.state.player_service
         self._window = KioskWindow(
             self,
             self.state,
@@ -85,6 +93,7 @@ class KioskApp(Adw.Application):
             on_start=self._finish,
             version=self._version(),
         )
+        self._window.connect("close-request", self._on_close)
         self._window.present()
         if self.panel:
             getattr(self, PANELS[self.panel])()
@@ -263,39 +272,59 @@ class KioskApp(Adw.Application):
         self._show_settings()
 
     def _show_cms(self) -> None:
+        """What is stored comes first, then what the installation was given. A stored key is not shown."""
         s = self.state
+        stored = cms_svc.read_for_player(s.player, s.config_dir, s.data_dir)
         panel = CmsFormPanel(
-            cms_url=s.cms_url if s.cms_url != "(not configured)" else s.preseed_vars.get("xibo.cms_url", ""),
-            cms_key=s.preseed_vars.get("xibo.cms_key", ""),
-            display_name=s.preseed_vars.get("xibo.display_name", ""),
+            cms_url=stored.url or s.preseed_vars.get("xibo.cms_url", ""),
+            cms_key="" if stored.key else s.preseed_vars.get("xibo.cms_key", ""),
+            display_name=stored.name or s.preseed_vars.get("xibo.display_name", ""),
+            has_key=bool(stored.key),
             on_apply=self._cms_apply,
         )
         self._window.set_content_panel("CMS", panel)
 
     def _cms_apply(self, url: str, key: str, name: str) -> None:
+        s = self.state
         try:
-            cms_svc.write_for_player(self.state.player, self.state.config_dir, self.state.data_dir, url, key, name)
-            notify.send(f"CMS configured: {url}")
+            stored = cms_svc.read_for_player(s.player, s.config_dir, s.data_dir)
+            new = cms_svc.complete(url, key, name, stored)
+            cms_svc.write_for_player(s.player, s.config_dir, s.data_dir, new.url, new.key, new.name)
+        except cms_svc.SettingsError as e:
+            ErrorDialog(subtitle="CMS", body=str(e)).present(self._window)
+            return
         except Exception as e:  # noqa: BLE001
             ErrorDialog(subtitle="CMS", body=f"Failed to write CMS config:\n\n{e}").present(self._window)
         else:
-            if cms_svc.checks_certificates(self.state.player, self.state.config_dir):
-                self._check_certificate(url)
+            self._saved = True
+            notify.send(f"CMS configured: {new.url}")
+            self._check_server(new, cms_svc.checks_certificates(s.player, s.config_dir))
         self._window.refresh_sidebar()
 
-    def _check_certificate(self, url: str) -> None:
-        """Warn when the player will refuse the server. The network waits in a thread."""
+    def _check_server(self, settings: cms_svc.Settings, certificate: bool) -> None:
+        """Warn when the player will get nothing from the server. The network waits in a thread."""
 
         def show(text: str) -> bool:
-            ErrorDialog(subtitle="CMS", body=text).present(self._window)
+            self._checks -= 1
+            if text and self._closed:
+                notify.send(text, "critical")
+            elif text:
+                ErrorDialog(subtitle="CMS", body=text).present(self._window)
+            if self._closed and not self._checks:
+                self.quit()
             return GLib.SOURCE_REMOVE
 
         def work() -> None:
-            text = certificate_svc.message(certificate_svc.check(url))
-            if text:
+            text = ""
+            try:
+                if certificate:
+                    text = certificate_svc.message(certificate_svc.check(settings.url))
+                text = text or cms_key_svc.message(settings)
+            finally:
                 GLib.idle_add(show, text)
 
-        threading.Thread(target=work, name="check-certificate", daemon=True).start()
+        self._checks += 1
+        threading.Thread(target=work, name="check-server", daemon=True).start()
 
     def _show_settings(self) -> None:
         s = self.state
@@ -367,8 +396,29 @@ class KioskApp(Adw.Application):
         return sp
 
     def _finish(self) -> None:
+        self._start_wanted = True
         if self._window is not None:
             self._window.close()
+
+    def _on_close(self, _window) -> bool:
+        """The player reads its settings only when it starts, so it starts again after a change.
+
+        At the first start the session starts the player. After a change of
+        player nothing is started: two of them would share the screen.
+        """
+        if self.mode == "reconfigure" and self.state.player_service == self._service:
+            done = True
+            if self._saved:
+                done = player_svc.restart(self._service)
+            elif self._start_wanted:
+                done = player_svc.start(self._service)
+            if not done:
+                notify.send("The player did not start. Restart the computer.", "critical")
+        self._closed = True
+        if self._checks:
+            self.hold()
+            GLib.timeout_add_seconds(_ANSWER_WITHIN, self.quit)
+        return False
 
     def _version(self) -> str:
         try:

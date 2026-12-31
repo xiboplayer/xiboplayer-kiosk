@@ -184,7 +184,9 @@ class CmsFormPanel(Gtk.Box):
         "applied": (GObject.SignalFlags.RUN_FIRST, None, (str, str, str)),
     }
 
-    def __init__(self, *, cms_url: str = "", cms_key: str = "", display_name: str = "", on_apply=None):
+    def __init__(
+        self, *, cms_url: str = "", cms_key: str = "", display_name: str = "", has_key: bool = False, on_apply=None
+    ):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.set_margin_top(12)
         self.set_margin_bottom(12)
@@ -196,7 +198,7 @@ class CmsFormPanel(Gtk.Box):
         self.url_row = Adw.EntryRow(title="CMS Server URL")
         self.url_row.set_text(cms_url)
         group.add(self.url_row)
-        self.key_row = Adw.PasswordEntryRow(title="CMS Key")
+        self.key_row = Adw.PasswordEntryRow(title="CMS Key (leave empty to keep it)" if has_key else "CMS Key")
         self.key_row.set_text(cms_key)
         group.add(self.key_row)
         self.name_row = Adw.EntryRow(title="Display Name")
@@ -214,8 +216,6 @@ class CmsFormPanel(Gtk.Box):
 
     def _do_apply(self) -> None:
         url = self.url_row.get_text().strip()
-        if url and not url.endswith("/"):
-            url += "/"
         key = self.key_row.get_text().strip()
         name = self.name_row.get_text().strip()
         self.emit("applied", url, key, name)
