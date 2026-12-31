@@ -15,13 +15,14 @@ import pytest
 if not os.environ.get("XIBO_WINDOW_TESTS"):
     pytest.skip("opens windows: set XIBO_WINDOW_TESTS", allow_module_level=True)
 
+os.environ["GDK_BACKEND"] = "x11"  # the screen of xvfb-run, also where the desktop has Wayland
 os.environ.setdefault("GSETTINGS_BACKEND", "memory")
 os.environ.setdefault("GSK_RENDERER", "cairo")  # the machines of the CI have no graphics drivers
 os.environ.setdefault("GDK_DISABLE", "gl,vulkan")
 gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from xiboplayer_kiosk.assistant import pages  # noqa: E402
 from xiboplayer_kiosk.assistant.checks import check  # noqa: E402
@@ -273,6 +274,11 @@ def test_adding_is_only_offered_when_there_is_room(person):
     replace, add = (w for w in inside(person.page) if isinstance(w, Gtk.CheckButton))
     assert replace.is_sensitive() and not add.is_sensitive()
     assert person.reads("There is no room: 50 files at most can be shown.")
+
+
+def test_the_windows_open_on_the_screen_of_xvfb_run():
+    """Never on the desktop of who runs the tests."""
+    assert Gdk.Display.get_default().__gtype__.name == "GdkX11Display"
 
 
 def back_at_the_first_page(person, disks):
