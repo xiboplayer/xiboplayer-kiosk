@@ -180,7 +180,7 @@ The web server of the CMS uses `cms.crt` and `cms.key`; the screens get `authori
 | `xibo-player.service` | `~/.config/systemd/user/` | Systemd user service for the player |
 | `xibo-keyd-run.sh` | `/usr/share/xiboplayer-kiosk/` | Keyboard shortcut bridge (keyd→user session) |
 | `xibo-show-ip.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+I: show IP/CMS/status |
-| `xibo-show-cms.sh` | `/usr/share/xiboplayer-kiosk/` | Ctrl+R: show CMS info, offer reconfigure |
+| `xibo-reconfigure` | `/usr/share/xiboplayer-kiosk/` | Ctrl+R: settings window (network, CMS, player, time zone) |
 | `xibo-assistant` | `/usr/share/xiboplayer-kiosk/` | Ctrl+N or a USB stick: screen assistant |
 | `xibo-trust-certificate.sh` | `/usr/share/xiboplayer-kiosk/` | Install the certificate of the CMS (administrator) |
 | `xibo-browser-certificates.sh` | `/usr/share/xiboplayer-kiosk/` | Debian, Ubuntu: give that certificate to the browser too (session start) |
