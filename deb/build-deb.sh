@@ -22,6 +22,7 @@ mkdir -p "${DEB_DIR}/etc/systemd/logind.conf.d"
 mkdir -p "${DEB_DIR}/etc/dconf/profile"
 mkdir -p "${DEB_DIR}/etc/dconf/db/gdm.d/locks"
 mkdir -p "${DEB_DIR}/etc/chromium/policies/managed"
+mkdir -p "${DEB_DIR}/etc/ssh/sshd_config.d"
 
 # Install kiosk scripts
 install -m755 kiosk/xiboplayer-kiosk-session "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
@@ -94,6 +95,8 @@ install -m644 mkosi-extra/etc/dconf/db/gdm.d/00-xiboplayer-kiosk "${DEB_DIR}/etc
 install -m644 mkosi-extra/etc/dconf/db/gdm.d/locks/00-xiboplayer-kiosk "${DEB_DIR}/etc/dconf/db/gdm.d/locks/00-xiboplayer-kiosk"
 # Chromium managed policies (#98) — disables Save Password, autofill, translate
 install -m644 mkosi-extra/etc/chromium/policies/managed/xiboplayer-kiosk.json "${DEB_DIR}/etc/chromium/policies/managed/xiboplayer-kiosk.json"
+# The kiosk account enters over the network with a key only
+install -m600 mkosi-extra/etc/ssh/sshd_config.d/10-xiboplayer-kiosk.conf "${DEB_DIR}/etc/ssh/sshd_config.d/10-xiboplayer-kiosk.conf"
 
 # NO /etc/skel install for the kiosk dispatcher — Fedora/Ubuntu's
 # gnome-kiosk-script-session package ships a default demo at the same
@@ -153,6 +156,9 @@ apt-get install -y --no-install-recommends \
 glib-compile-schemas /usr/share/glib-2.0/schemas/ 2>/dev/null || true
 dconf update 2>/dev/null || true
 
+# A running ssh server takes the new rules at once; open sessions stay.
+systemctl try-reload-or-restart ssh.service 2>/dev/null || true
+
 exit 0
 POSTINST
 chmod 755 "${DEB_DIR}/DEBIAN/postinst"
@@ -182,7 +188,7 @@ EOF
 
 # Build DEB
 mkdir -p dist
-dpkg-deb --build "${DEB_DIR}" "dist/${PACKAGE}_${VERSION}_${ARCH}.deb"
+dpkg-deb --root-owner-group --build "${DEB_DIR}" "dist/${PACKAGE}_${VERSION}_${ARCH}.deb"
 
 # Clean up build directory
 rm -rf "${DEB_DIR}"

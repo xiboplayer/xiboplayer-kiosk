@@ -107,6 +107,8 @@ RUN dnf install -y \
 # No manual COPY or RUN needed for those files here.
 COPY mkosi-extra/etc/gdm/custom.conf /etc/gdm/custom.conf
 COPY mkosi-extra/etc/doas.conf /etc/doas.conf
+# The kiosk account enters over the network with a key only
+COPY mkosi-extra/etc/ssh/sshd_config.d/10-xiboplayer-kiosk.conf /etc/ssh/sshd_config.d/10-xiboplayer-kiosk.conf
 COPY mkosi-extra/etc/locale.conf /etc/locale.conf
 COPY mkosi-extra/etc/systemd/system/xiboplayer-kiosk-firstboot.service /etc/systemd/system/xiboplayer-kiosk-firstboot.service
 
