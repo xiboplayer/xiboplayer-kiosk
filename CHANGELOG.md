@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 (2026-12-31)
+
+- **Screen assistant accepts files again** (#259): with a current server the assistant refused every file on the stick, because the server names the accepted file types only once the PIN is given. The assistant now asks for them with the PIN. When the PIN is changed in the office while the phone page is open, it asks for the new one.
+- Messages on the desktop go away by themselves after five seconds. The one after saving the address of the CMS used to stay and kept the keyboard, so *Start player* needed a mouse.
+
 ## 0.6.0 (2026-12-31)
 
 - **Screen assistant** (#243): plug in a USB stick or press **Ctrl+N** to add photos, videos and PDFs at the screen itself. A window opens above the content, which keeps playing, and asks for the PIN of the screen. It adds the files to the programme or puts them in its place, until the day you choose, with undo. *Check this screen* goes through network, CMS, PIN, player and resolution and opens the panel that solves each point. Works with the keyboard alone, in landscape and portrait, in English, Catalan and Spanish. The session itself no longer mounts USB sticks; the assistant opens them, to read only. New packages needed: `udisks2`, `polkit`, `qrencode`.
