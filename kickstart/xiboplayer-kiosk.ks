@@ -868,8 +868,9 @@ exit 0
 # two identical NVMes (rare), the larger one wins. When a machine has only
 # SATA, that's what we install on.
 #
-# Skipped: removable devices (USB sticks, SD-card-in-USB-reader,
-# CD-ROMs), disks smaller than 8 GB (too small for a kiosk image).
+# Skipped: removable devices (SD cards, CD-ROMs), every disk connected by
+# USB, disks smaller than 8 GB (too small for a kiosk image). When no disk
+# is left the installation stops.
 #
 # Logs EVERY candidate considered to /tmp/disk-autodetect.log so the
 # anaconda install log shows the full selection trail.
@@ -889,6 +890,13 @@ for class in nvme vd sd; do
         # Skip removable (USB sticks, CD-ROMs, SD cards via usb-storage)
         if [ "$(cat "$dev/removable" 2>/dev/null)" = "1" ]; then
             echo "  skip $name: removable=1" >> "$LOG"
+            continue
+        fi
+
+        # Skip every other disk by USB: many of them, and some fast sticks, do
+        # not say that they are removable. One of them can be the installer.
+        if [[ "$(readlink -f "$dev")" == */usb[0-9]* ]]; then
+            echo "  skip $name: USB" >> "$LOG"
             continue
         fi
 
@@ -918,10 +926,8 @@ done
 if [ -z "$DISK" ]; then
     echo "ERROR: No suitable install disk found" >&2
     echo "ERROR: No suitable install disk found" >> "$LOG"
-    # Hard fallback — sda may not exist, but the kickstart must still produce
-    # /tmp/disk-config or anaconda fails the %include at the top of the file.
-    DISK="sda"
-    DISK_SIZE=0
+    # Without /tmp/disk-config the installation stops, and nothing is erased
+    exit 1
 fi
 
 echo "Selected install disk: /dev/$DISK ($DISK_SIZE bytes)" >&2
