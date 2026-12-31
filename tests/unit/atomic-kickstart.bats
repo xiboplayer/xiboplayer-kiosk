@@ -66,6 +66,14 @@ block() { # NAME BYTES REMOVABLE
     echo 0 > "$R/sys/block/$1/queue/rotational"
 }
 
+usb_block() { # NAME BYTES: a disk by USB that does not say it is removable
+    local real="$R/sys/devices/pci0000:00/0000:00:14.0/usb2/2-1/2-1:1.0/host6/target6:0:0/6:0:0:0/block"
+    mkdir -p "$real"
+    block "$1" "$2" 0
+    mv "$R/sys/block/$1" "$real/$1"
+    ln -s "$real/$1" "$R/sys/block/$1"
+}
+
 choose_disk() {
     disk_script "$KS" | moved > "$R/pre.sh"
     [ -s "$R/pre.sh" ]
@@ -121,6 +129,36 @@ choose_disk() {
     block sda 4000000000000 0; block nvme0n1 256000000000 0
     choose_disk
     grep -qx 'ignoredisk --only-use=nvme0n1' "$R/tmp/disk-config"
+}
+
+@test "a disk by USB is never chosen, even a larger one that is not marked removable" {
+    usb_block sda 2000000000000; block sdb 128000000000 0
+    choose_disk
+    [ "$status" -eq 0 ]
+    grep -qx 'ignoredisk --only-use=sdb' "$R/tmp/disk-config"
+    grep -q 'skip sda: USB' "$R/tmp/disk-autodetect.log"
+}
+
+@test "without a disk to install on, the installation stops and nothing is erased" {
+    usb_block sda 2000000000000; block sdb 64000000000 1; block vda 4000000000 0
+    choose_disk
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"No suitable install disk found"* ]]
+    [ ! -e "$R/tmp/disk-config" ]
+}
+
+@test "the reason why the installation stops is told on the screen" {
+    usb_block sda 2000000000000
+    choose_disk
+    sed -i "s#$R/proc/#/proc/#" "$R/pre.sh"     # the real one: it is about the calling program
+    # The installer keeps the output of the script in a file
+    run bash -c 'bash "$1" > /dev/null 2>&1; exit $?' - "$R/pre.sh"
+    [ "$status" -ne 0 ]
+    [[ "$output" == *"no disk to install on"*"disks by USB do not count"* ]]
+}
+
+@test "both kickstarts choose the disk in the same way" {
+    diff <(disk_script "$REPO_ROOT/kickstart/xiboplayer-kiosk.ks") <(disk_script "$KS")
 }
 
 # --- the account and the player ---------------------------------------------
