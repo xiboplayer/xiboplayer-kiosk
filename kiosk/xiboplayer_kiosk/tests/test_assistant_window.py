@@ -36,11 +36,16 @@ class Disks:
     """One stick that is there until it is pulled out, and what was done with it."""
 
     def __init__(self, root):
-        self.root, self.given_back = root, False
+        self.root, self.given_back, self.looked = root, False, 0
         self.plugged = [Volume("/stick", "/dev/sdz1", "HOLIDAYS", "vfat")]
 
     def volumes(self):
-        return self.plugged
+        self.looked += 1
+        return list(self.plugged)
+
+    def plug_in(self, volume):
+        self.plugged = [*self.plugged, volume]
+        self._changed()
 
     def pull_out(self):
         self.plugged = []
@@ -51,6 +56,7 @@ class Disks:
 
     def unmount(self, _volume):
         self.given_back = True
+        GLib.idle_add(lambda: self._changed())  # the system tells of the work itself too
 
     def watch(self, changed):
         self._changed = changed
@@ -87,6 +93,15 @@ class Person:
     @property
     def focus(self):
         return self.window.get_focus()
+
+    def tabs(self, direction=Gtk.DirectionType.TAB_FORWARD):
+        self.window.child_focus(direction)
+
+    def sees_it(self):
+        """The window has been drawn again, with all that was to be done before."""
+        clock = self.window.get_frame_clock()
+        end = clock.get_frame_counter() + 2
+        until(lambda: clock.get_frame_counter() >= end or self.window.queue_draw())
 
     def reads(self, text):
         return any(text in w.get_label() for w in inside(self.page) if isinstance(w, Gtk.Label) and w.get_mapped())
@@ -253,19 +268,47 @@ def test_adding_is_only_offered_when_there_is_room(person):
     assert person.reads("There is no room: 50 files at most can be shown.")
 
 
-def test_the_keyboard_goes_on_from_the_same_place_when_a_stick_leaves(disks, person):
+def back_at_the_first_page(person, disks):
+    """With the stick given back, which the system tells of as well."""
     person.enters("2468")
     until(lambda: isinstance(person.page, pages.FilesPage))
+    looked = disks.looked
     person.window.get_content().pop()
-    until(lambda: person.reads("Use a phone"))
+    until(lambda: disks.looked > looked)
     until(lambda: isinstance(person.focus, Adw.ActionRow))
+    person.sees_it()
+
+
+def test_the_keyboard_goes_on_from_the_same_place_when_a_stick_leaves(disks, person):
+    back_at_the_first_page(person, disks)
     place = person.focus.get_title()
     disks.pull_out()
     until(lambda: person.reads("Plug in a stick"))
-    frames = person.window.get_frame_clock().get_frame_counter()
-    person.window.queue_draw()
-    until(lambda: person.window.get_frame_clock().get_frame_counter() > frames + 1 or person.window.queue_draw())
+    person.sees_it()
     assert isinstance(person.focus, Adw.ActionRow) and person.focus.get_title() == place
+    person.tabs()
+    assert person.focus.get_title() == "Check this screen"
+
+
+def test_tab_goes_on_from_the_marked_row_after_going_back(disks, person):
+    back_at_the_first_page(person, disks)
+    assert person.focus.get_title() == "Use a phone"
+    person.tabs()
+    assert person.focus.get_title() == "Check this screen"
+
+
+def test_the_keyboard_stays_on_a_stick_when_another_one_comes(disks, person):
+    back_at_the_first_page(person, disks)
+    person.tabs(Gtk.DirectionType.TAB_BACKWARD)
+    assert person.focus.get_title() == "HOLIDAYS"
+    disks.plug_in(Volume("/other", "/dev/sdy1", "", "vfat"))
+    until(lambda: isinstance(person.page, pages.FilesPage))
+    person.window.get_content().pop()
+    until(lambda: person.reads("Use a phone"))
+    person.sees_it()
+    assert person.focus.get_title() == "HOLIDAYS"
+    person.tabs()
+    assert person.focus.get_title() == "USB stick"
 
 
 def test_a_screen_without_a_pin_says_which_display_needs_one(cms, person):
