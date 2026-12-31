@@ -7,6 +7,7 @@ XIBO_WINDOW_TESTS=1 xvfb-run -a python3 -m pytest …/test_assistant_window.py
 import os
 import threading
 import time
+from dataclasses import replace
 from functools import partial
 
 import pytest
@@ -14,13 +15,14 @@ import pytest
 if not os.environ.get("XIBO_WINDOW_TESTS"):
     pytest.skip("opens windows: set XIBO_WINDOW_TESTS", allow_module_level=True)
 
+os.environ["GDK_BACKEND"] = "x11"  # the screen of xvfb-run, also where the desktop has Wayland
 os.environ.setdefault("GSETTINGS_BACKEND", "memory")
 os.environ.setdefault("GSK_RENDERER", "cairo")  # the machines of the CI have no graphics drivers
 os.environ.setdefault("GDK_DISABLE", "gl,vulkan")
 gi = pytest.importorskip("gi")
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from xiboplayer_kiosk.assistant import pages  # noqa: E402
 from xiboplayer_kiosk.assistant.checks import check  # noqa: E402
@@ -36,21 +38,33 @@ class Disks:
     """One stick that is there until it is pulled out, and what was done with it."""
 
     def __init__(self, root):
-        self.root, self.given_back = root, False
+        self.root, self.given_back, self.looked = root, False, 0
         self.plugged = [Volume("/stick", "/dev/sdz1", "HOLIDAYS", "vfat")]
 
     def volumes(self):
-        return self.plugged
+        self.looked += 1
+        return list(self.plugged)
+
+    def plug_in(self, volume):
+        self.plugged = [*self.plugged, volume]
+        self._changed()
 
     def pull_out(self):
         self.plugged = []
         self._changed()
 
-    def mount(self, _volume):
+    def mount(self, volume):
+        self._mounted(volume, str(self.root))
         return self.root, True
 
-    def unmount(self, _volume):
+    def unmount(self, volume):
         self.given_back = True
+        self._mounted(volume, "")
+
+    def _mounted(self, volume, where):
+        """Listed with the folder where it is, and the system tells of the work itself too."""
+        self.plugged = [replace(v, mounted=where) if v.path == volume.path else v for v in self.plugged]
+        GLib.idle_add(lambda: self._changed())
 
     def watch(self, changed):
         self._changed = changed
@@ -87,6 +101,15 @@ class Person:
     @property
     def focus(self):
         return self.window.get_focus()
+
+    def tabs(self, direction=Gtk.DirectionType.TAB_FORWARD):
+        self.window.child_focus(direction)
+
+    def sees_it(self):
+        """The window has been drawn again, with all that was to be done before."""
+        clock = self.window.get_frame_clock()
+        end = clock.get_frame_counter() + 2
+        until(lambda: clock.get_frame_counter() >= end or self.window.queue_draw())
 
     def reads(self, text):
         return any(text in w.get_label() for w in inside(self.page) if isinstance(w, Gtk.Label) and w.get_mapped())
@@ -253,19 +276,67 @@ def test_adding_is_only_offered_when_there_is_room(person):
     assert person.reads("There is no room: 50 files at most can be shown.")
 
 
-def test_the_keyboard_goes_on_from_the_same_place_when_a_stick_leaves(disks, person):
+def test_the_windows_open_on_the_screen_of_xvfb_run():
+    """Never on the desktop of who runs the tests."""
+    assert Gdk.Display.get_default().__gtype__.name == "GdkX11Display"
+
+
+def back_at_the_first_page(person, disks):
+    """With the stick given back, which the system tells of as well."""
     person.enters("2468")
     until(lambda: isinstance(person.page, pages.FilesPage))
+    looked = disks.looked
     person.window.get_content().pop()
-    until(lambda: person.reads("Use a phone"))
+    until(lambda: disks.looked > looked)
     until(lambda: isinstance(person.focus, Adw.ActionRow))
+    person.sees_it()
+
+
+def test_the_keyboard_goes_on_from_the_same_place_when_a_stick_leaves(disks, person):
+    back_at_the_first_page(person, disks)
     place = person.focus.get_title()
     disks.pull_out()
     until(lambda: person.reads("Plug in a stick"))
-    frames = person.window.get_frame_clock().get_frame_counter()
-    person.window.queue_draw()
-    until(lambda: person.window.get_frame_clock().get_frame_counter() > frames + 1 or person.window.queue_draw())
+    person.sees_it()
     assert isinstance(person.focus, Adw.ActionRow) and person.focus.get_title() == place
+    person.tabs()
+    assert person.focus.get_title() == "Check this screen"
+
+
+def test_tab_goes_on_from_the_marked_row_after_going_back(disks, person):
+    back_at_the_first_page(person, disks)
+    assert person.focus.get_title() == "Use a phone"
+    person.tabs()
+    assert person.focus.get_title() == "Check this screen"
+
+
+def test_the_keyboard_stays_on_a_stick_when_another_one_comes(disks, person):
+    back_at_the_first_page(person, disks)
+    person.tabs(Gtk.DirectionType.TAB_BACKWARD)
+    assert person.focus.get_title() == "HOLIDAYS"
+    disks.plug_in(Volume("/other", "/dev/sdy1", "", "vfat"))
+    until(lambda: isinstance(person.page, pages.FilesPage))
+    person.window.get_content().pop()
+    until(lambda: person.reads("Use a phone"))
+    person.sees_it()
+    assert person.focus.get_title() == "HOLIDAYS"
+    person.tabs()
+    assert person.focus.get_title() == "USB stick"
+
+
+def test_the_keyboard_comes_back_to_the_stick_that_was_opened(disks, person):
+    back_at_the_first_page(person, disks)
+    person.tabs(Gtk.DirectionType.TAB_BACKWARD)
+    person.focus.activate()
+    until(lambda: isinstance(person.page, pages.FilesPage))
+    person.sees_it()
+    looked = disks.looked
+    person.window.get_content().pop()
+    until(lambda: disks.looked > looked)
+    person.sees_it()
+    assert person.focus.get_title() == "HOLIDAYS"
+    person.tabs()
+    assert person.focus.get_title() == "Use a phone"
 
 
 def test_a_screen_without_a_pin_says_which_display_needs_one(cms, person):
@@ -273,6 +344,24 @@ def test_a_screen_without_a_pin_says_which_display_needs_one(cms, person):
     person.window.start()
     until(lambda: person.reads("Adding content here is closed"))
     assert person.reads("“Hall 2”")
+
+
+def test_asking_for_the_window_again_notices_a_new_pin(cms, person):
+    cms.pin = None
+    person.window.start()
+    until(lambda: person.reads("Adding content here is closed"))
+    cms.pin = "1357"
+    person.window.come_forward()
+    person.enters("1357")
+    until(lambda: isinstance(person.page, pages.FilesPage))
+
+
+def test_asking_for_the_window_again_leaves_the_work_alone(person):
+    ready_to_send(person)
+    page = person.page
+    person.window.come_forward()
+    person.sees_it()
+    assert person.page is page
 
 
 def test_the_check_after_the_pin_compares_with_the_display_in_the_cms(cms, person):

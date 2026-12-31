@@ -58,6 +58,7 @@ class AssistantWindow(Adw.ApplicationWindow):
         self._talking = Cancel()
         self._after_pin: Callable[[], None] = self._first_page
         self._home: pages.HomePage | None = None
+        self._closed: pages.MessagePage | None = None  # says that there is no PIN
         self._sticks: tuple[Volume, ...] = ()
         self._open_stick: Volume | None = None
         self._waiting_for_stick: Callable[[Volume], None] | None = None
@@ -127,6 +128,8 @@ class AssistantWindow(Adw.ApplicationWindow):
         """Asked for again while it is open, maybe behind something else."""
         self._touched()
         self.present()
+        if self._closed and self._nav.get_visible_page() is self._closed:
+            self.start()  # a PIN can have been set meanwhile
 
     def _touched(self) -> None:
         self._last_input = time.monotonic()
@@ -227,9 +230,9 @@ class AssistantWindow(Adw.ApplicationWindow):
     def _no_pin(self) -> None:
         state = self._session.state if self._session else None
         name = (state.display_name if state else "") or self._config.display_name
-        self._message(_("Adding content here is closed"), how_to_set_a_pin(name),
-                      "changes-prevent-symbolic",
-                      [(_("Try again"), self.start), (_("Check this screen"), self._show_checks)], alone=True)
+        self._closed = self._message(
+            _("Adding content here is closed"), how_to_set_a_pin(name), "changes-prevent-symbolic",
+            [(_("Try again"), self.start), (_("Check this screen"), self._show_checks)], alone=True)
 
     def _on_no_session(self, error: Exception) -> None:
         title, text = texts.about_error(self._code(error), self._address)

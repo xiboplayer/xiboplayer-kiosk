@@ -306,11 +306,13 @@ class HomePage(Page):
         self._add = Adw.PreferencesGroup(title=_("Add content"))
         self._no_stick = _row(_("USB stick"), _("Plug in a stick with pictures, videos or PDFs."),
                               "drive-harddisk-usb-symbolic", focusable=False)
-        self._sticks: list[Gtk.Widget] = [self._no_stick]
-        self._add.add(self._no_stick)
+        self._sticks: dict[tuple[str, str], Gtk.Widget] = {}
+        self._rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["boxed-list"])
+        self._rows.append(self._no_stick)
         self._phone = _opens(_row(_("Use a phone"), _("Send pictures and videos from a phone, with a QR code."),
                                   "phone-symbolic"), on_phone)
-        self._add.add(self._phone)
+        self._rows.append(self._phone)
+        self._add.add(self._rows)
         self.body.append(self._add)
         self._shown = Adw.PreferencesGroup(title=_("Added at this screen"), visible=False)
         self._shown_row: Adw.ActionRow | None = None
@@ -322,19 +324,21 @@ class HomePage(Page):
         self.first = self._phone
 
     def show_sticks(self, volumes: Sequence[Volume]) -> None:
+        """Only the rows of sticks that come or go change: Tab goes on from the others."""
         focus = self.get_root() and self.get_root().get_focus()
-        was_here = bool(focus and focus.is_ancestor(self._add))
-        for row in self._sticks:
-            self._add.remove(row)
-        self._add.remove(self._phone)
-        self._sticks = [
-            _opens(_row(volume.label or _("USB stick"), _("USB stick with pictures, videos or PDFs"),
-                        "drive-harddisk-usb-symbolic"), lambda volume=volume: self._on_stick(volume))
-            for volume in volumes] or [self._no_stick]
-        for row in [*self._sticks, self._phone]:
-            self._add.add(row)
-        if was_here:  # the keyboard goes on from a row that is still there
-            self._phone.grab_focus()
+        now = {(volume.path, volume.label): volume for volume in volumes}  # being mounted makes no other stick
+        for stick in [stick for stick in self._sticks if stick not in now]:
+            row = self._sticks.pop(stick)
+            if focus and (focus is row or focus.is_ancestor(row)):
+                self._phone.grab_focus()  # the keyboard goes on from a row that is still there
+            self._rows.remove(row)
+        for place, (stick, volume) in enumerate(now.items()):
+            if stick not in self._sticks:
+                row = self._sticks[stick] = _opens(
+                    _row(volume.label or _("USB stick"), _("USB stick with pictures, videos or PDFs"),
+                         "drive-harddisk-usb-symbolic"), lambda volume=volume: self._on_stick(volume))
+                self._rows.insert(row, place)
+        self._no_stick.set_visible(not volumes)
 
     def show_state(self, state: DisplayState) -> None:
         if self._shown_row:
