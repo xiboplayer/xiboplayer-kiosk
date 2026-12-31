@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 (2026-12-31)
+
+- **New content is shown without a restart**: the images carry player 0.7.26. Files added or replaced from a USB stick were stored, but the screen kept the old content until the player started again.
+- Screen assistant with the keyboard only (#262): Tab goes on from the marked row after going back, the keyboard comes back to the stick that was opened, and asking for the closed window again notices a new PIN.
+
 ## 0.6.1 (2026-12-31)
 
 - **Screen assistant accepts files again** (#259): with a current server the assistant refused every file on the stick, because the server names the accepted file types only once the PIN is given. The assistant now asks for them with the PIN. When the PIN is changed in the office while the phone page is open, it asks for the new one.
