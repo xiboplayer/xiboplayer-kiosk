@@ -340,6 +340,24 @@ def test_a_screen_without_a_pin_says_which_display_needs_one(cms, person):
     assert person.reads("“Hall 2”")
 
 
+def test_asking_for_the_window_again_notices_a_new_pin(cms, person):
+    cms.pin = None
+    person.window.start()
+    until(lambda: person.reads("Adding content here is closed"))
+    cms.pin = "1357"
+    person.window.come_forward()
+    person.enters("1357")
+    until(lambda: isinstance(person.page, pages.FilesPage))
+
+
+def test_asking_for_the_window_again_leaves_the_work_alone(person):
+    ready_to_send(person)
+    page = person.page
+    person.window.come_forward()
+    person.sees_it()
+    assert person.page is page
+
+
 def test_the_check_after_the_pin_compares_with_the_display_in_the_cms(cms, person):
     cms.display = {"name": "Stand 14", "width": 1, "height": 100_000, "orientation": "portrait"}
     person.enters("2468")
