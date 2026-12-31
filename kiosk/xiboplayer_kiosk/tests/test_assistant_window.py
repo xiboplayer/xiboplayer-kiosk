@@ -7,6 +7,7 @@ XIBO_WINDOW_TESTS=1 xvfb-run -a python3 -m pytest …/test_assistant_window.py
 import os
 import threading
 import time
+from functools import partial
 
 import pytest
 
@@ -22,6 +23,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Adw, Gio, GLib, Gtk  # noqa: E402
 
 from xiboplayer_kiosk.assistant import pages  # noqa: E402
+from xiboplayer_kiosk.assistant.checks import check  # noqa: E402
 from xiboplayer_kiosk.assistant.cms_client import CmsClient  # noqa: E402
 from xiboplayer_kiosk.assistant.player_config import PlayerConfig  # noqa: E402
 from xiboplayer_kiosk.assistant.udisks import Mounts, Volume  # noqa: E402
@@ -127,10 +129,11 @@ def app():
 
 @pytest.fixture
 def person(app, cms, disks):
-    config = PlayerConfig("Chromium", "xiboplayer-chromium.service", cms.url, "server-key", "pwa-1")
+    config = PlayerConfig("Chromium", "xiboplayer-chromium.service", cms.url, "server-key", "pwa-1", "Hall 2")
     closed = []
     window = AssistantWindow(app, Mounts(disks), load=lambda: config, on_closed=lambda: closed.append(True),
-                             connect=lambda c: CmsClient(c, retry_delays=(0, 0)))
+                             connect=lambda c: CmsClient(c, retry_delays=(0, 0)),
+                             checks=partial(check, run=lambda _command: "", load=lambda: config))
     window.present()
     yield Person(window)
     if not window.is_closing:
@@ -263,3 +266,33 @@ def test_the_keyboard_goes_on_from_the_same_place_when_a_stick_leaves(disks, per
     person.window.queue_draw()
     until(lambda: person.window.get_frame_clock().get_frame_counter() > frames + 1 or person.window.queue_draw())
     assert isinstance(person.focus, Adw.ActionRow) and person.focus.get_title() == place
+
+
+def test_a_screen_without_a_pin_says_which_display_needs_one(cms, person):
+    cms.pin = None
+    person.window.start()
+    until(lambda: person.reads("Adding content here is closed"))
+    assert person.reads("“Hall 2”")
+
+
+def test_the_check_after_the_pin_compares_with_the_display_in_the_cms(cms, person):
+    cms.display = {"name": "Stand 14", "width": 1, "height": 100_000, "orientation": "portrait"}
+    person.enters("2468")
+    until(lambda: isinstance(person.page, pages.FilesPage))
+    person.window._show_checks()
+    until(lambda: person.reads("1 × 100000"))
+    assert person.reads("“Stand 14”")
+
+
+def test_back_from_the_phone_with_a_pin_that_changed_meanwhile(cms, person):
+    """Else the next stick would be looked at without knowing what the screen can show."""
+    person.enters("2468")
+    until(lambda: isinstance(person.page, pages.FilesPage))
+    person.window._show_phone()
+    until(lambda: isinstance(person.page, pages.PhonePage) and not person.window._busy)
+    cms.pin = "1357"
+    person.window.get_content().pop()
+    until(lambda: person.reads("The PIN has changed. Enter the new one."))
+    person.enters("1357")
+    until(lambda: person.reads("Use a phone"))
+    assert "png" in person.window._session.state.extensions

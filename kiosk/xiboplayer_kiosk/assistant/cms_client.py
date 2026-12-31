@@ -204,11 +204,14 @@ class CmsClient:
 
     # -- the calls ------------------------------------------------------------
 
-    def state(self) -> DisplayState:
-        data = self._call("GET", "")
+    def state(self, pin: str | None = None) -> DisplayState:
+        """The display. Without the PIN the CMS says only whether there is one."""
+        data = self._call("GET", "", pin)
         self.returned = self._parsed(_programme, data.get("programme"))
         try:
             display, limits = data.get("display") or {}, data.get("limits") or {}
+            if pin is not None and not (display and limits.get("extensions")):
+                raise ValueError("less than what the PIN gives a right to")
             return DisplayState(
                 enabled=data["enabled"] is True,
                 display_name=str(display.get("name") or ""),

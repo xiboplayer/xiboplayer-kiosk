@@ -70,7 +70,8 @@ class Session:
         return bool(self._pin)
 
     def open(self) -> DisplayState:
-        self._keep(self.client.state())
+        """Look at the display: all of it after the PIN, before it only whether there is one."""
+        self._keep(self.with_pin(self.client.state) if self.unlocked else self.client.state())
         return self._state
 
     def unlock(self, pin: str) -> None:
@@ -78,6 +79,11 @@ class Session:
         self.lock()
         self.client.check_pin(pin)
         self._pin = pin
+        try:
+            self.open()
+        except CmsError:
+            self.lock()
+            raise
 
     def lock(self) -> None:
         self._pin = ""
@@ -108,6 +114,8 @@ class Session:
 
     def undo(self, result: Result) -> None:
         """Put back what was there before this change, unless there was another one after it."""
+        if not self.unlocked:
+            raise CmsError("wrong_pin")
         now = self.open()
         if now.undo and now.programme == result.programme:
             self._shows(self.with_pin(self.client.undo))

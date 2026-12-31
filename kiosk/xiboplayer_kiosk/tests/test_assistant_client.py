@@ -42,11 +42,28 @@ def failure(call, *args, **kwargs):
     return error.value
 
 
-def test_state_of_the_display(cms):
+def test_before_the_pin_only_whether_there_is_one(cms):
     state = client(cms).state()
+    assert state.enabled and not cms.pins
+    assert (state.display_name, state.extensions, state.programme) == ("", (), None)
+
+
+def test_state_of_the_display(cms):
+    state = client(cms).state("2468")
     assert state.enabled and state.programme is None
     assert (state.display_name, state.width, state.height) == ("Stand 14", 1920, 1080)
     assert state.max_bytes == 5_000_000 and "jpg" in state.extensions
+
+
+@pytest.mark.parametrize("left_out", ["display", "limits"])
+def test_with_the_pin_the_whole_state_or_an_error(cms, left_out):
+    """Else every file on the stick would be of a kind that the screen cannot show."""
+    setattr(cms, left_out, {})
+    assert failure(client(cms).state, "2468").code == "bad_answer"
+
+
+def test_a_wrong_pin_tells_no_state(cms):
+    assert failure(client(cms).state, "1111").code == "wrong_pin"
 
 
 def test_without_a_pin_the_function_is_closed(cms):
@@ -63,9 +80,9 @@ def test_upload_publish_and_remove(cms):
     programme = api.publish([(media.media_id, 15)], "replace", None, "2468")
     assert (programme.mode, programme.until) == ("replace", None)
     assert [(i.media_id, i.duration) for i in programme.items] == [(media.media_id, 15)]
-    assert api.state().programme == programme
+    assert api.state("2468").programme == programme
     api.remove("2468")
-    assert api.state().programme is None
+    assert api.state("2468").programme is None
 
 
 def test_the_same_file_twice_is_one_media(cms):
@@ -231,12 +248,12 @@ def test_no_secret_in_the_errors(cms):
 def test_undo_puts_back_what_was_there_before(cms):
     api = client(cms)
     first, second = (api.upload(Source(name, JPG + name.encode()), "2468") for name in ("a.jpg", "b.jpg"))
-    assert api.state().undo is False
+    assert api.state("2468").undo is False
     one = api.publish([(first.media_id, 10)], "add", None, "2468")
     api.publish([(second.media_id, 10)], "replace", None, "2468")
-    assert api.state().undo is True
+    assert api.state("2468").undo is True
     assert api.undo("2468") == one == api.returned
-    assert api.state().undo is False
+    assert api.state("2468").undo is False
 
 
 def test_undo_when_there_was_nothing_before(cms):
