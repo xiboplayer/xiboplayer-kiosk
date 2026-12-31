@@ -173,6 +173,9 @@ install -Dm644 mkosi-extra/etc/dconf/db/gdm.d/locks/00-xiboplayer-kiosk %{buildr
 # Read by xiboplayer-chromium on startup; no dconf compilation needed.
 install -Dm644 mkosi-extra/etc/chromium/policies/managed/xiboplayer-kiosk.json %{buildroot}%{_sysconfdir}/chromium/policies/managed/xiboplayer-kiosk.json
 
+# The kiosk account enters over the network with a key only
+install -Dm600 mkosi-extra/etc/ssh/sshd_config.d/10-xiboplayer-kiosk.conf %{buildroot}%{_sysconfdir}/ssh/sshd_config.d/10-xiboplayer-kiosk.conf
+
 # No /etc/skel install for the kiosk-script dispatcher.
 # The Fedora `gnome-kiosk-script-session` RPM ships a default demo at
 # /etc/skel/.local/bin/gnome-kiosk-script that calls gnome-text-editor.
@@ -232,6 +235,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 %config %{_sysconfdir}/dconf/db/gdm.d/00-xiboplayer-kiosk
 %config %{_sysconfdir}/dconf/db/gdm.d/locks/00-xiboplayer-kiosk
 %config %{_sysconfdir}/chromium/policies/managed/xiboplayer-kiosk.json
+%config(noreplace) %attr(0600,root,root) %{_sysconfdir}/ssh/sshd_config.d/10-xiboplayer-kiosk.conf
 
 %post
 # Compile GSchema overrides + refresh dconf database so the Layer 2 and
@@ -244,6 +248,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 # Layer 4 is silently inert.
 /usr/bin/glib-compile-schemas %{_datadir}/glib-2.0/schemas/ &>/dev/null || :
 /usr/bin/dconf update &>/dev/null || :
+# A running ssh server takes the new rules at once; open sessions stay.
+systemctl try-reload-or-restart sshd.service &>/dev/null || :
 
 %changelog
 * Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.3-1

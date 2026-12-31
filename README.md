@@ -39,7 +39,7 @@ Turn any PC or Raspberry Pi into a digital signage kiosk. Download a ready-made 
 | Install on existing Fedora via RPM | `sudo dnf install xiboplayer-release && sudo dnf install xiboplayer-kiosk xiboplayer-chromium` |
 | Install on Ubuntu/Debian | See [downloads page](https://www.xiboplayer.org/downloads/) |
 
-**[Download images](https://github.com/xiboplayer/xiboplayer-kiosk/releases/latest)** — Default login: `xibo` / `xibo` — change your password after first boot.
+**[Download images](https://github.com/xiboplayer/xiboplayer-kiosk/releases/latest)** — Default login at the computer itself: `xibo` / `xibo` — change your password after first boot. Over the network (ssh) only a key enters, see `xibo.ssh_pubkey=` below.
 
 ### What's included
 
