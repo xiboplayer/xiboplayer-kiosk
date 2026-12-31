@@ -41,9 +41,12 @@ RUN dnf install -y \
 # python3-gobject (#119) is the runtime for xibo-picker.py, our GTK4 +
 # libadwaita live-filter dialog. gtk4 + libadwaita themselves are
 # already pulled transitively by zenity.
+#
+# ptyxis is the terminal of Ctrl+S, the only way in from the keyboard of
+# the kiosk: gnome-kiosk does not switch to a text console.
 RUN dnf install -y \
     gdm gnome-kiosk gnome-kiosk-script-session \
-    python3-gobject \
+    python3-gobject ptyxis \
     && dnf clean all
 
 # Full codec stack (ffmpeg + gstreamer from RPM Fusion)

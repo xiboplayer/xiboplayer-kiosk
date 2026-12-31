@@ -52,6 +52,8 @@ Requires:       openssl
 Recommends:     xiboplayer-chromium
 Suggests:       xiboplayer-electron
 Recommends:     libva-intel-driver
+# The terminal of Ctrl+S
+Recommends:     ptyxis
 
 %description
 Kiosk session scripts for running Xibo digital signage players as full-screen
