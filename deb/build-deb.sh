@@ -180,7 +180,8 @@ Recommends: keyd, ffmpeg, vlc, mpv,
  gstreamer1.0-plugins-ugly, gstreamer1.0-plugins-bad,
  gstreamer1.0-libav,
  libva2, mesa-va-drivers, intel-media-va-driver-non-free | intel-media-va-driver,
- avahi-daemon, libnss-mdns, wireguard-tools
+ avahi-daemon, libnss-mdns, wireguard-tools,
+ ptyxis | gnome-console | gnome-terminal | xterm
 Section: misc
 Priority: optional
 Homepage: https://xiboplayer.org
