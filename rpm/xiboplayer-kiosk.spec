@@ -9,6 +9,7 @@ Source0:        %{name}-%{version}.tar.gz
 
 BuildArch:      noarch
 BuildRequires:  systemd-rpm-macros
+%{?systemd_requires}
 # The translations, and the tests of %check.
 BuildRequires:  gettext
 BuildRequires:  python3-pytest
@@ -154,6 +155,15 @@ install -Dm755 kiosk/xibo-usb-preseed.sh %{buildroot}%{_datadir}/xiboplayer-kios
 install -Dm755 kiosk/xibo-trust-certificate.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-trust-certificate.sh
 install -Dm755 kiosk/xibo-browser-certificates.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-browser-certificates.sh
 
+# The nightly update of our packages. The link starts the second half, which
+# installs what was downloaded in the daytime, and does nothing without it.
+install -Dm755 kiosk/xibo-update.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-update.sh
+install -Dm755 kiosk/xibo-enable-updates.sh %{buildroot}%{_datadir}/xiboplayer-kiosk/xibo-enable-updates.sh
+install -d %{buildroot}%{_unitdir}/multi-user.target.wants
+install -m644 kiosk/systemd/*.service kiosk/systemd/*.timer %{buildroot}%{_unitdir}/
+ln -s ../xiboplayer-kiosk-update-at-start.service %{buildroot}%{_unitdir}/multi-user.target.wants/
+install -Dm644 kiosk/systemd/80-xiboplayer-kiosk-update.preset %{buildroot}%{_presetdir}/80-xiboplayer-kiosk-update.preset
+
 # System config files — the kiosk RPM IS the kiosk definition, so the
 # system-level config that makes a kiosk stay on forever + suppresses the
 # GNOME donation popup ships with the package, not via image overlay. The
@@ -229,6 +239,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 %{_datadir}/xiboplayer-kiosk/xibo-trust-certificate.sh
 %{_datadir}/xiboplayer-kiosk/xibo-browser-certificates.sh
 %{_datadir}/xiboplayer-kiosk/xiboplayer-kiosk-logo.png
+%{_datadir}/xiboplayer-kiosk/xibo-update.sh
+%{_datadir}/xiboplayer-kiosk/xibo-enable-updates.sh
+%{_unitdir}/xiboplayer-kiosk-update.service
+%{_unitdir}/xiboplayer-kiosk-update.timer
+%{_unitdir}/xiboplayer-kiosk-update-at-start.service
+%{_unitdir}/multi-user.target.wants/xiboplayer-kiosk-update-at-start.service
+%{_presetdir}/80-xiboplayer-kiosk-update.preset
 %{_sysconfdir}/keyd/xibo.conf
 %{_sysconfdir}/yum.repos.d/copr-keyd.repo
 %config(noreplace) %{_sysconfdir}/systemd/logind.conf.d/no-idle.conf
@@ -252,6 +269,15 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider xiboplayer_ki
 /usr/bin/dconf update &>/dev/null || :
 # A running ssh server takes the new rules at once; open sessions stay.
 systemctl try-reload-or-restart sshd.service &>/dev/null || :
+# Not %%systemd_post: it does nothing when an older version without the timer is
+# upgraded.
+%{_datadir}/xiboplayer-kiosk/xibo-enable-updates.sh || :
+
+%preun
+%systemd_preun xiboplayer-kiosk-update.timer
+if [ "$1" -eq 0 ]; then
+    rm -rf %{_sharedstatedir}/xiboplayer-kiosk
+fi
 
 %changelog
 * Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.4-1

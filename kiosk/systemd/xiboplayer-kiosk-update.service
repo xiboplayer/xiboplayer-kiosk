@@ -1,0 +1,21 @@
+[Unit]
+Description=Update the xiboplayer packages of this kiosk
+# The atomic kiosk updates its whole image, with bootc.
+ConditionPathExists=!/run/ostree-booted
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=6h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/xiboplayer-kiosk/xibo-update.sh
+# No network yet, or a server that does not answer
+Restart=on-failure
+RestartSec=15min
+# At a shutdown, let the package manager finish: killing it can leave a package
+# half installed.
+KillMode=mixed
+TimeoutStopSec=3min
+Nice=10
+IOSchedulingClass=idle
