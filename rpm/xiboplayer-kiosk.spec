@@ -1,5 +1,5 @@
 Name:           xiboplayer-kiosk
-Version:        0.6.4
+Version:        0.6.5
 Release:        1%{?dist}
 Summary:        Kiosk session scripts for Xibo digital signage players
 
@@ -280,6 +280,11 @@ if [ "$1" -eq 0 ]; then
 fi
 
 %changelog
+* Fri Jan 01 2027 Pau Aliagas <pau@xiboplayer.org> - 0.6.5-1
+- feat: the ARM64 disk image has the boot files of the Raspberry Pi 4, 5, 500 and Compute Module 5 (not tried on a real one yet)
+- fix: every installed kiosk updates itself from the package repository, at night or at the next start
+- fix: a kiosk updates also when one of the player packages is not installed
+
 * Thu Dec 31 2026 Pau Aliagas <pau@xiboplayer.org> - 0.6.4-1
 - feat: player 0.7.27
 - feat: remote login (SSH) with a key only: a password no longer opens it

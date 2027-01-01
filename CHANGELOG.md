@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.5 (2027-01-01)
+
+- feat: the ARM64 disk image has the boot files of the Raspberry Pi 4, 5, 500 and Compute Module 5 (not tried on a real one yet)
+- fix: every installed kiosk updates itself from the package repository, at night or at the next start
+- fix: a kiosk updates also when one of the player packages is not installed
+
 ## 0.6.4 (2026-12-31)
 
 - feat: player 0.7.27
