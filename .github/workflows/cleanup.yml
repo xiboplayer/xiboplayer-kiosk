@@ -1,8 +1,8 @@
 name: Cleanup old releases
 
 # Weekly cleanup of old kiosk releases.
-#   - Keeps latest 3 versioned releases (v0.4.x)
-#   - Keeps latest 7 dated atomic releases (atomic-YYYYMMDD)
+#   - Keeps the latest 2 versioned releases (vX.Y.Z)
+#   - Keeps the latest 2 dated atomic releases (atomic-YYYYMMDD)
 #   - Deletes matching R2 directories
 #
 # Run manually with dry-run first:
@@ -25,8 +25,8 @@ jobs:
   cleanup:
     uses: xiboplayer/.github/.github/workflows/cleanup-releases.yml@ddd40ff267ecd0b3197818d1dec5a5c665803839  # main
     with:
-      keep-versioned: 3
-      keep-dated: 7
+      keep-versioned: 2
+      keep-dated: 2
       r2-prefix: xiboplayer-kiosk
       r2-atomic-prefix: xiboplayer-kiosk-atomic
       dry-run: ${{ inputs.dry-run || false }}
