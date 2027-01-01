@@ -30,7 +30,9 @@ The disk images (QCOW2 and raw) start only on UEFI. In a virtual machine choose 
 
 ### Raspberry Pi
 
-For a Raspberry Pi 4 or 5 use the raw disk image for aarch64, from release 0.6.5 on. Write it to an SD card of 16 GB or more with `dd`, Raspberry Pi Imager or balenaEtcher, put the card in the Pi and switch it on. The Pi needs no UEFI firmware and no change to its settings. On the first boot the system grows to fill the card.
+For a Raspberry Pi 4 or 5 use the raw disk image for aarch64, from release 0.6.5 on. Write it to a microSD card of 32 GB or more (the image is 16 GiB, and a card sold as 16 GB is a little too small) with `dd`, Raspberry Pi Imager or balenaEtcher, put the card in the Pi and switch it on. The Pi needs no UEFI firmware and no change to its settings. On the first boot the system grows to fill the card.
+
+A Raspberry Pi 5 can also start from an NVMe drive: write the image to the drive instead of a card. The Pi's own boot order must include NVMe; set it with `raspi-config` or `rpi-eeprom-config` from Raspberry Pi OS. An NVMe adapter that is not a HAT+ also needs `PCIE_PROBE=1` there. Starting from a USB disk or stick is not supported on a Pi 5. We have not tried the image on a real Pi 5 yet.
 
 The other ARM64 downloads (netinstall ISO, atomic ISO, iPXE) are for machines with UEFI firmware. If the image does not start on your Pi, tell us in [#57](https://github.com/xiboplayer/xiboplayer-kiosk/issues/57), with the model and what the screen shows.
 

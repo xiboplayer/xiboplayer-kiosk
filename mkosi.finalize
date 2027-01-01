@@ -43,6 +43,26 @@ if [ "$ARCHITECTURE" = arm64 ]; then
     cp "$BUILDROOT/usr/share/uboot/rpi_arm64/u-boot.bin" "$esp/rpi-u-boot.bin"
     # The package has U-Boot for every ARM board; only this one is used.
     rm -rf "$BUILDROOT/usr/share/uboot"
+    # U-Boot hands the kernel /dtb/broadcom/<name> when it exists, and the tree of
+    # the Pi's firmware when not. On a Pi 5 the kernel needs its own tree: only
+    # that one describes the chip with the USB and ethernet ports (pci1de4,1).
+    # A Pi 4 stays with the firmware's tree.
+    kernels=("$BUILDROOT"/usr/lib/modules/*/)
+    if [ "${#kernels[@]}" -ne 1 ]; then
+        echo "FATAL: expected one kernel in the image, found ${#kernels[@]}" >&2
+        exit 1
+    fi
+    mkdir -p "$esp/dtb/broadcom"
+    for f in bcm2712-rpi-5-b.dtb bcm2712-d-rpi-5-b.dtb; do
+        if ! grep -aq 'pci1de4,1' "${kernels[0]}dtb/broadcom/$f"; then
+            echo "FATAL: the kernel's $f is missing or does not describe the Pi 5's USB and ethernet" >&2
+            exit 1
+        fi
+        cp "${kernels[0]}dtb/broadcom/$f" "$esp/dtb/broadcom/$f"
+    done
+    # U-Boot sees an NVMe drive only when the firmware's tree has the PCIe
+    # connector of the Pi 5 switched on.
+    printf '\n[pi5]\ndtparam=pciex1\n\n[all]\n' >> "$esp/config.txt"
     for f in config.txt start4.elf fixup4.dat rpi-u-boot.bin overlays \
              bcm2711-rpi-4-b.dtb bcm2712-rpi-5-b.dtb bcm2712d0-rpi-5-b.dtb; do
         if [ ! -e "$esp/$f" ]; then
