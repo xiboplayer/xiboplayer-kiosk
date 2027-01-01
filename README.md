@@ -121,7 +121,7 @@ Boot from Fedora netinstall and add to kernel command line:
 inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk.ks
 ```
 
-For the kiosk that updates itself, use `xiboplayer-kiosk-atomic.ks` instead:
+For the kiosk that updates as a whole image, use `xiboplayer-kiosk-atomic.ks` instead:
 
 ```
 inst.ks=https://raw.githubusercontent.com/xiboplayer/xiboplayer-kiosk/main/kickstart/xiboplayer-kiosk-atomic.ks
@@ -141,6 +141,16 @@ Options for the same line, all of them optional. What is missing is asked in the
 | `xibo.config_url=` | the address of a `setup.json` with these options, without the `xibo.` |
 
 A `setup.json` at the root of a USB stick works too. The kernel line wins over the stick, and the stick over `xibo.config_url`.
+
+## Updates
+
+Every kiosk updates itself from our package repository, at night between 3:30 and 4:30 local time. Only the xiboplayer packages are updated, and the player starts again with the new version. A kiosk that is off at night downloads the update in the daytime, without touching the screen, and installs it the next time it starts. The atomic kiosk updates its whole image instead, also at night.
+
+```bash
+systemctl list-timers xiboplayer-kiosk-update.timer          # when the next one runs
+journalctl -u xiboplayer-kiosk-update                        # what the last ones did
+sudo systemctl disable --now xiboplayer-kiosk-update.timer   # turn it off; an update keeps it off
+```
 
 ## Certificate of the CMS
 
@@ -194,6 +204,8 @@ The web server of the CMS uses `cms.crt` and `cms.key`; the screens get `authori
 | `xibo-assistant` | `/usr/share/xiboplayer-kiosk/` | Ctrl+N or a USB stick: screen assistant |
 | `xibo-trust-certificate.sh` | `/usr/share/xiboplayer-kiosk/` | Install the certificate of the CMS (administrator) |
 | `xibo-browser-certificates.sh` | `/usr/share/xiboplayer-kiosk/` | Debian, Ubuntu: give that certificate to the browser too (session start) |
+| `xibo-update.sh` | `/usr/share/xiboplayer-kiosk/` | Nightly update of the xiboplayer packages |
+| `xibo-enable-updates.sh` | `/usr/share/xiboplayer-kiosk/` | Turns the nightly update on, once |
 | `keyd-xibo.conf` | `/etc/keyd/xibo.conf` | Keyboard shortcut definitions |
 | `dunstrc` | `/usr/share/xiboplayer-kiosk/` | Notification daemon configuration |
 | `gnome-kiosk-script` | `/etc/skel/.local/bin/` | Dispatcher installed for new users |

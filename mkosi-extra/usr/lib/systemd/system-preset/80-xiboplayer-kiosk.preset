@@ -1,5 +1,4 @@
 enable xiboplayer-kiosk-firstboot.service
-enable xiboplayer-kiosk-update.timer
 enable gdm.service
 enable avahi-daemon.service
 enable systemd-repart.service
