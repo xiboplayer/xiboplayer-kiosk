@@ -60,11 +60,70 @@ if [ "$ARCHITECTURE" = arm64 ]; then
         fi
         cp "${kernels[0]}dtb/broadcom/$f" "$esp/dtb/broadcom/$f"
     done
+    # Fedora's kernel has no tree for the Pi 500 and the Compute Module 5, and
+    # with the firmware's tree they get no USB and no ethernet. Both are built
+    # like the newer Pi 5 (D0), so make their trees from that one.
+    tree() { mkosi-chroot "$1" "/efi/dtb/broadcom/$2" "${@:3}"; }
+    node() { tree fdtget "$1" /__symbols__ "$2"; }
+    name_tree() {
+        cp "$esp/dtb/broadcom/bcm2712-d-rpi-5-b.dtb" "$esp/dtb/broadcom/$1"
+        # The first name also selects the settings file of the Wi-Fi chip.
+        tree fdtput "$1" -t s / compatible "$2" brcm,bcm2712-d0 brcm,bcm2712
+        tree fdtput "$1" -t s / model "$3"
+    }
+    cm5_tree() {
+        local t="$1" sd phy new handle pins gpio
+        name_tree "$t" raspberrypi,5-compute-module "$2"
+        # The network chip answers at address 0, not 1.
+        phy=$(node "$t" phy1)
+        new="${phy%@1}@0"
+        handle=$(tree fdtget "$t" -t x "$phy" phandle)
+        tree fdtput "$t" -r "$phy"
+        tree fdtput "$t" -c "$new"
+        tree fdtput "$t" -t x "$new" reg 0
+        tree fdtput "$t" -t x "$new" phandle "$handle"
+        tree fdtput "$t" -t s /__symbols__ phy1 "$new"
+        # The storage has 8 data lines and no card-detect pin.
+        sd=$(node "$t" sdio1)
+        tree fdtput "$t" -d "$sd" cd-gpios
+        tree fdtput "$t" "$sd" broken-cd
+        tree fdtput "$t" "$sd" mmc-hs200-1_8v
+        tree fdtput "$t" -t x "$sd" bus-width 8
+        pins=$(node "$t" emmc_sd_default)
+        tree fdtput "$t" -t s "$pins" pins emmc_cmd emmc_dat0 emmc_dat1 emmc_dat2 \
+            emmc_dat3 emmc_dat4 emmc_dat5 emmc_dat6 emmc_dat7
+        # Pins 5 and 6 choose the Wi-Fi antenna: take the one on the module.
+        pins=$(node "$t" emmc_aon_cd_default)
+        tree fdtput "$t" -t s "$pins" function gpio
+        tree fdtput "$t" -t s "$pins" pins aon_gpio5 aon_gpio6
+        tree fdtput "$t" -d "$pins" bias-pull-up
+        gpio=$(node "$t" gio_aon)
+        tree fdtput "$t" -c "$gpio/ant1-hog" "$gpio/ant2-hog"
+        tree fdtput "$t" "$gpio/ant1-hog" gpio-hog
+        tree fdtput "$t" -t x "$gpio/ant1-hog" gpios 5 0
+        tree fdtput "$t" "$gpio/ant1-hog" output-high
+        tree fdtput "$t" "$gpio/ant2-hog" gpio-hog
+        tree fdtput "$t" -t x "$gpio/ant2-hog" gpios 6 0
+        tree fdtput "$t" "$gpio/ant2-hog" output-low
+    }
+    name_tree bcm2712-rpi-500.dtb raspberrypi,500 "Raspberry Pi 500"
+    # Lite: a card slot on the carrier board, which switches between 3.3 and 1.8 V.
+    cm5_tree bcm2712-rpi-cm5l-cm5io.dtb "Raspberry Pi Compute Module 5 Lite"
+    # With eMMC: always 1.8 V.
+    cm5=bcm2712-rpi-cm5-cm5io.dtb
+    cm5_tree "$cm5" "Raspberry Pi Compute Module 5"
+    vio=$(node "$cm5" sd_io_1v8_reg)
+    tree fdtput "$cm5" -t s "$vio" compatible regulator-fixed
+    tree fdtput "$cm5" -t i "$vio" regulator-max-microvolt 1800000
+    for p in gpios states regulator-settling-time-us; do
+        tree fdtput "$cm5" -d "$vio" "$p"
+    done
     # U-Boot sees an NVMe drive only when the firmware's tree has the PCIe
     # connector of the Pi 5 switched on.
     printf '\n[pi5]\ndtparam=pciex1\n\n[all]\n' >> "$esp/config.txt"
     for f in config.txt start4.elf fixup4.dat rpi-u-boot.bin overlays \
-             bcm2711-rpi-4-b.dtb bcm2712-rpi-5-b.dtb bcm2712d0-rpi-5-b.dtb; do
+             bcm2711-rpi-4-b.dtb bcm2712-rpi-5-b.dtb bcm2712d0-rpi-5-b.dtb \
+             bcm2712-rpi-500.dtb bcm2712-rpi-cm5-cm5io.dtb bcm2712-rpi-cm5l-cm5io.dtb; do
         if [ ! -e "$esp/$f" ]; then
             echo "FATAL: $f is missing, a Raspberry Pi cannot start the image" >&2
             exit 1
