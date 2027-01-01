@@ -1,6 +1,6 @@
 # xiboplayer-kiosk
 
-Turn any PC into a digital signage kiosk. Download a ready-made image, flash it to a USB stick or SD card, boot and connect to your Xibo CMS.
+Turn any PC or Raspberry Pi into a digital signage kiosk. Download a ready-made image, flash it to a USB stick or SD card, boot and connect to your Xibo CMS.
 
 **[Download kiosk images](https://github.com/xiboplayer/xiboplayer-kiosk/releases/latest)** | **[Installation guide](https://www.xiboplayer.org/downloads/)** | **[First-boot guide](https://www.xiboplayer.org/guide/first-boot)**
 
@@ -15,7 +15,7 @@ Turn any PC into a digital signage kiosk. Download a ready-made image, flash it 
 | QCOW2 | x86_64 | 1.7GB | [xiboplayer-kiosk_x86_64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.4/xiboplayer-kiosk_0.6.4_x86_64.qcow2) | Virtual machines (QEMU/KVM, Proxmox, Gnome Boxes). Import and boot — no installation step. The machine must use UEFI firmware, not BIOS. |
 | QCOW2 | aarch64 | ~1.7GB | [xiboplayer-kiosk_aarch64.qcow2](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.4/xiboplayer-kiosk_0.6.4_aarch64.qcow2) | ARM64 virtual machines. |
 | Raw disk | x86_64 | 1.1GB | [xiboplayer-kiosk_x86_64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.4/xiboplayer-kiosk_0.6.4_x86_64.raw.xz) | Write to SSD/eMMC: `xz -d *.raw.xz && dd if=*.raw of=/dev/sdX`. Industrial/embedded. UEFI only. |
-| Raw disk | aarch64 | ~1.1GB | [xiboplayer-kiosk_aarch64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.4/xiboplayer-kiosk_0.6.4_aarch64.raw.xz) | ARM64 machines with UEFI firmware. Does not start on a Raspberry Pi yet, see below. |
+| Raw disk | aarch64 | ~1.1GB | [xiboplayer-kiosk_aarch64.raw.xz](https://images.xiboplayer.org/xiboplayer-kiosk/0.6.4/xiboplayer-kiosk_0.6.4_aarch64.raw.xz) | **Raspberry Pi 4 and 5 SD card**: `xz -d *.raw.xz && sudo dd if=*.raw of=/dev/mmcblkX bs=4M status=progress`. Also ARM64 machines with UEFI firmware. |
 | **Atomic (immutable OS, container-native updates)** | | | | |
 | Atomic ISO | x86_64 | ~3.1GB | [xiboplayer-kiosk-atomic_x86_64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261231/xiboplayer-kiosk-atomic_20261231_x86_64.iso) | Immutable Fedora bootc kiosk. `bootc upgrade` with instant rollback. Best for fleet deployments. |
 | Atomic ISO | aarch64 | ~2.9GB | [xiboplayer-kiosk-atomic_aarch64.iso](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261231/xiboplayer-kiosk-atomic_20261231_aarch64.iso) | Same for ARM64 machines with UEFI firmware. |
@@ -30,14 +30,16 @@ The disk images (QCOW2 and raw) start only on UEFI. In a virtual machine choose 
 
 ### Raspberry Pi
 
-The ARM64 images do not start on a Raspberry Pi 4 or 5: the Pi has no UEFI firmware, and the images do not have the boot files that it needs ([#57](https://github.com/xiboplayer/xiboplayer-kiosk/issues/57)). Until that is solved, install Raspberry Pi OS (64-bit) and add the player from our apt repository, as the README of [xiboplayer-electron](https://github.com/xiboplayer/xiboplayer-electron) explains.
+For a Raspberry Pi 4 or 5 use the raw disk image for aarch64, from release 0.6.5 on. Write it to an SD card of 16 GB or more with `dd`, Raspberry Pi Imager or balenaEtcher, put the card in the Pi and switch it on. The Pi needs no UEFI firmware and no change to its settings. On the first boot the system grows to fill the card.
+
+The other ARM64 downloads (netinstall ISO, atomic ISO, iPXE) are for machines with UEFI firmware. If the image does not start on your Pi, tell us in [#57](https://github.com/xiboplayer/xiboplayer-kiosk/issues/57), with the model and what the screen shows.
 
 ### Quick start
 
 | I want to... | Download |
 |--------------|----------|
 | Install on a PC with USB stick, no internet | [Atomic ISO x86_64](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261231/xiboplayer-kiosk-atomic_20261231_x86_64.iso) |
-| Use a Raspberry Pi 4 or 5 | No image yet: see [Raspberry Pi](#raspberry-pi) |
+| Install on a Raspberry Pi 4 or 5 | [Raw disk aarch64](https://github.com/xiboplayer/xiboplayer-kiosk/releases/latest), written to an SD card: see [Raspberry Pi](#raspberry-pi) |
 | Test in a VM quickly | [QCOW2 x86_64](https://github.com/xiboplayer/xiboplayer-kiosk/releases/latest) — import into Gnome Boxes |
 | Deploy 50 identical kiosks with fleet updates | [Atomic ISO](https://images.xiboplayer.org/xiboplayer-kiosk-atomic/atomic-20261231/xiboplayer-kiosk-atomic_20261231_x86_64.iso) + `bootc upgrade` |
 | Network boot a room of PCs | [iPXE UEFI](https://dl.xiboplayer.org/ipxe/xiboplayer-ipxe-uefi-x86_64.img) + [boot.ipxe](https://dl.xiboplayer.org/ipxe/boot.ipxe) |
