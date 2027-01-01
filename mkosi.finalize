@@ -27,3 +27,31 @@ if ! mkosi-chroot env PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/usr/share/xiboplayer
     echo "FATAL: the setup wizard cannot start in the image" >&2
     exit 1
 fi
+
+# Raspberry Pi: the packages install to /boot/efi, but mkosi fills the boot
+# partition from /boot and /efi, so the files would end up in a folder "efi"
+# where the Pi does not look for them.
+if [ "$ARCHITECTURE" = arm64 ]; then
+    esp="$BUILDROOT/efi"
+    mkdir -p "$esp"
+    for f in "$BUILDROOT"/boot/efi/*; do
+        case "${f##*/}" in
+            EFI|efi) ;;
+            *) mv "$f" "$esp/" ;;
+        esac
+    done
+    cp "$BUILDROOT/usr/share/uboot/rpi_arm64/u-boot.bin" "$esp/rpi-u-boot.bin"
+    # The package has U-Boot for every ARM board; only this one is used.
+    rm -rf "$BUILDROOT/usr/share/uboot"
+    for f in config.txt start4.elf fixup4.dat rpi-u-boot.bin overlays \
+             bcm2711-rpi-4-b.dtb bcm2712-rpi-5-b.dtb bcm2712d0-rpi-5-b.dtb; do
+        if [ ! -e "$esp/$f" ]; then
+            echo "FATAL: $f is missing, a Raspberry Pi cannot start the image" >&2
+            exit 1
+        fi
+    done
+    if ! grep -q '^kernel=rpi-u-boot.bin' "$esp/config.txt"; then
+        echo "FATAL: config.txt does not start U-Boot" >&2
+        exit 1
+    fi
+fi
