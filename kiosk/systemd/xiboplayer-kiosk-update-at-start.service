@@ -1,0 +1,15 @@
+[Unit]
+Description=Install the xiboplayer packages downloaded in the daytime
+ConditionPathExists=!/run/ostree-booted
+ConditionPathExists=/var/lib/xiboplayer-kiosk/update-ready
+# Before the screen starts, so that no player is running.
+Before=display-manager.service gdm.service gdm3.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/xiboplayer-kiosk/xibo-update.sh --at-start
+TimeoutStartSec=infinity
+# At a shutdown, let the package manager finish: killing it can leave a package
+# half installed.
+KillMode=mixed
+TimeoutStopSec=3min

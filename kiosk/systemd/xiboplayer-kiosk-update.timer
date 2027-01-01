@@ -1,0 +1,13 @@
+[Unit]
+Description=Update the xiboplayer packages every night
+ConditionPathExists=!/run/ostree-booted
+
+[Timer]
+# Local time. The script decides by the clock whether it may restart the player.
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=1h
+# A kiosk that was off at night asks for updates after it starts.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -74,6 +74,14 @@ install -m755 kiosk/xibo-browser-certificates.sh "${DEB_DIR}/usr/share/xiboplaye
 # Branding — xiboplayer logo (zenity dialog icon, grub bg, plymouth)
 install -m644 kiosk/xiboplayer-kiosk-logo.png "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
 
+# The nightly update of our packages. The link starts the second half, which
+# installs what was downloaded in the daytime, and does nothing without it.
+install -m755 kiosk/xibo-update.sh kiosk/xibo-enable-updates.sh "${DEB_DIR}/usr/share/xiboplayer-kiosk/"
+install -d "${DEB_DIR}/usr/lib/systemd/system/multi-user.target.wants" "${DEB_DIR}/usr/lib/systemd/system-preset"
+install -m644 kiosk/systemd/*.service kiosk/systemd/*.timer "${DEB_DIR}/usr/lib/systemd/system/"
+ln -s ../xiboplayer-kiosk-update-at-start.service "${DEB_DIR}/usr/lib/systemd/system/multi-user.target.wants/"
+install -m644 kiosk/systemd/80-xiboplayer-kiosk-update.preset "${DEB_DIR}/usr/lib/systemd/system-preset/"
+
 # /usr/bin/xibo-debug-dump symlink (mirrors the RPM spec) — lets techs run
 # `xibo-debug-dump` from any shell without typing the full share path.
 mkdir -p "${DEB_DIR}/usr/bin"
@@ -115,6 +123,10 @@ cat > "${DEB_DIR}/DEBIAN/postinst" << 'POSTINST'
 #!/bin/bash
 set -e
 
+# At the first installation only. An update does not touch the other packages of
+# the system, and apt cannot install inside of apt anyway.
+if [ "$1" = configure ] && [ -z "$2" ]; then
+
 # Enable multiverse (Ubuntu) or non-free (Debian) for codec packages
 if [ -f /etc/os-release ]; then
   . /etc/os-release
@@ -147,6 +159,8 @@ apt-get install -y --no-install-recommends \
   avahi-daemon libnss-mdns \
   2>/dev/null || true
 
+fi
+
 # Compile GSchema overrides + refresh dconf database so the Layer 2 and
 # Layer 4 files installed above take effect. glib-compile-schemas is
 # idempotent, and dconf update MUST run explicitly because dconf has no
@@ -159,9 +173,21 @@ dconf update 2>/dev/null || true
 # A running ssh server takes the new rules at once; open sessions stay.
 systemctl try-reload-or-restart ssh.service 2>/dev/null || true
 
+/usr/share/xiboplayer-kiosk/xibo-enable-updates.sh || true
+
 exit 0
 POSTINST
 chmod 755 "${DEB_DIR}/DEBIAN/postinst"
+
+cat > "${DEB_DIR}/DEBIAN/prerm" << 'PRERM'
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+  systemctl disable --now xiboplayer-kiosk-update.timer 2>/dev/null || true
+  rm -rf /var/lib/xiboplayer-kiosk
+fi
+PRERM
+chmod 755 "${DEB_DIR}/DEBIAN/prerm"
 
 # Create control file
 cat > "${DEB_DIR}/DEBIAN/control" << EOF
