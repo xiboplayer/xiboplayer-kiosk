@@ -53,7 +53,7 @@ The other ARM64 downloads (netinstall ISO, atomic ISO, iPXE) are for machines wi
 
 ### What's included
 
-All images ship with: xiboplayer-electron + xiboplayer-chromium + arexibo, VLC + mpv + ffmpeg (full codecs) + RPM Fusion plugins, GDM autologin → gnome-kiosk → player selection wizard, VA-API GPU acceleration + mesa-dri fallback, WiFi auto-reconnect + connectivity health-check, Secure Boot chain + GPG-signed packages, iPXE boot profile selection (`xibo.profile=electron|chromium|full`), bootc atomic updates + instant rollback (Atomic images).
+All images ship with: xiboplayer-electron + xiboplayer-chromium, VLC + mpv + ffmpeg (full codecs) + RPM Fusion plugins, GDM autologin → gnome-kiosk → player selection wizard, VA-API GPU acceleration + mesa-dri fallback, WiFi auto-reconnect + connectivity health-check, Secure Boot chain + GPG-signed packages, iPXE boot profile selection (`xibo.profile=electron|chromium|full`), bootc atomic updates + instant rollback (Atomic images).
 
 ---
 
