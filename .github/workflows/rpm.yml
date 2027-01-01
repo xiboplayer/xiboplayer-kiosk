@@ -16,7 +16,7 @@ jobs:
     with:
       package-name: xiboplayer-kiosk
       rpm-spec: 'rpm/xiboplayer-kiosk.spec'
-      fedora-matrix: '["44", "45"]'
+      fedora-matrix: '["45"]'
       source-tarball: 'full'
       gpg-sign: true
       publish-to-repo: ${{ startsWith(github.ref, 'refs/tags/v') }}
