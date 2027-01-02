@@ -17,6 +17,10 @@ on:
         type: boolean
         default: true
         description: 'Preview deletions without executing'
+      keep-versioned:
+        type: number
+        default: 2
+        description: 'How many v* releases to keep (at least 1)'
 
 permissions:
   contents: write
@@ -25,7 +29,8 @@ jobs:
   cleanup:
     uses: xiboplayer/.github/.github/workflows/cleanup-releases.yml@ddd40ff267ecd0b3197818d1dec5a5c665803839  # main
     with:
-      keep-versioned: 2
+      # A scheduled run has no inputs, and 0 or nothing means the default.
+      keep-versioned: ${{ fromJSON(inputs.keep-versioned || '2') }}
       keep-dated: 2
       r2-prefix: xiboplayer-kiosk
       r2-atomic-prefix: xiboplayer-kiosk-atomic
